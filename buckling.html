@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euler Buckling Calculator – Critical Load &amp; Slenderness Ratio | BeamSketch</title>
+<meta name="description" content="Free column buckling calculator. Find the Euler critical load, effective length, slenderness ratio and critical stress for pinned, fixed and free end conditions, with a Johnson check for short columns and the working shown.">
+<meta name="keywords" content="euler buckling calculator, column buckling calculator, critical buckling load, slenderness ratio, effective length factor, johnson parabola">
+<meta property="og:title" content="Euler Column Buckling Calculator – BeamSketch">
+<meta property="og:description" content="Critical load, effective length and slenderness for columns, with the working shown.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14213d">
+<link rel="canonical" href="https://callumgbrown-png.github.io/beamsketch/buckling.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Crect x='5' y='13' width='22' height='4' fill='%23f7f5f0'/%3E%3Cpath d='M9 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M23 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M16 4v7' stroke='%23f59f00' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+<style>.pic{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#22345c"/><rect x="5" y="13" width="22" height="4" fill="#f7f5f0"/><path d="M9 17l-3 6h6z" fill="#f59f00"/><path d="M23 17l-3 6h6z" fill="#f59f00"/><path d="M16 4v7" stroke="#f59f00" stroke-width="2.5"/></svg>
+      BeamSketch
+    </a>
+    <div class="tagline">Column buckling: Euler critical load and slenderness, with the working shown.</div>
+    <a class="kofi js-kofi" href="#" target="_blank" rel="noopener">☕ Support BeamSketch</a>
+  </div>
+</header>
+<nav class="tools" aria-label="Calculators"><div class="wrap">
+  <a href="./">Beam (SFD/BMD)</a><a href="./section.html">Section properties</a><a href="./torsion.html">Torsion</a><a href="./mohr.html">Mohr's circle</a><a href="./buckling.html">Buckling</a><a href="./practice.html">Practice problems</a>
+</div></nav>
+
+<main class="wrap app">
+  <aside class="panel" aria-label="Column inputs">
+    <h2>Column</h2>
+    <label class="field"><span>End conditions</span>
+      <select id="K">
+        <option value="1">Pinned – pinned (K = 1.0)</option>
+        <option value="2">Fixed – free (K = 2.0)</option>
+        <option value="0.699">Fixed – pinned (K = 0.7)</option>
+        <option value="0.5">Fixed – fixed (K = 0.5)</option>
+      </select>
+    </label>
+    <label class="field"><span>Length L (m)</span><input id="L" type="number" step="any" min="0" value="3"></label>
+    <div class="row2">
+      <label class="field"><span>Material</span>
+        <select id="mat"><option value="200,250">Steel S275-ish</option><option value="200,355">Steel S355</option><option value="70,240">Aluminium 6061-T6</option><option value="11,">Timber (softwood)</option><option value="">Custom</option></select>
+      </label>
+      <label class="field"><span>E (GPa)</span><input id="E" type="number" step="any" min="0" value="200"></label>
+    </div>
+    <label class="field"><span>Yield stress σy (MPa, optional)</span><input id="fy" type="number" step="any" min="0" value="250"></label>
+    <h2>Cross-section</h2>
+    <label class="field"><span>Shape</span>
+      <select id="shape">
+        <option value="tube">Circular tube</option><option value="circ">Solid circle</option><option value="rect">Solid rectangle</option><option value="shs">Square hollow section</option><option value="custom">Enter A and I myself</option>
+      </select>
+    </label>
+    <div id="dims"></div>
+    <h2>Load check <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></h2>
+    <label class="field"><span>Applied axial load P (kN)</span><input id="P" type="number" step="any" min="0" placeholder="e.g. 150"></label>
+  </aside>
+
+  <section class="results" aria-live="polite">
+    <div id="errors" hidden></div>
+    <div class="card"><h3>Column curve</h3><svg class="pic" id="pic" viewBox="0 0 640 330" role="img" aria-label="Critical stress against slenderness"></svg></div>
+    <div class="card"><h3>Key results</h3><div class="kv" id="kv"></div></div>
+    <div class="card"><h3>Worked steps</h3><div class="steps" id="steps"></div></div>
+    <div class="actions no-print"><button class="b primary" onclick="window.print()">Print / save as PDF</button></div>
+    <div class="promo no-print js-sheet-only">
+      <p><b>Exam coming up?</b> The BeamSketch Formula Sheet fits every mechanics of materials formula you need on two A4 pages, for <span class="js-sheet-price">€2</span>.</p>
+      <a class="b gold js-sheet" href="#" target="_blank" rel="noopener">Get the Formula Sheet</a>
+    </div>
+  </section>
+</main>
+
+<section class="wrap learn">
+  <div class="card">
+    <h2>Euler buckling of columns</h2>
+    <p>A slender column under compression fails by bowing sideways long before the material is crushed. Euler's formula gives the load at which a perfectly straight, elastic column becomes unstable.</p>
+    <div class="eq">P_cr = π²EI / (KL)²</div>
+    <h3>Effective length</h3>
+    <p>The end conditions change the buckled shape, which is captured by the effective length factor <i>K</i>: 1.0 for pinned at both ends, 2.0 for a flagpole fixed at the base and free at the top, about 0.7 for fixed–pinned and 0.5 for fixed at both ends. Design codes often use slightly larger values because real fixings are never perfectly rigid.</p>
+    <h3>Use the weakest axis</h3>
+    <p>The column buckles about the axis with the smallest second moment of area, so for a rectangle use <i>I = hb³/12</i> with <i>b</i> the smaller side.</p>
+    <h3>Slenderness ratio</h3>
+    <p>The slenderness ratio is <i>λ = KL/r</i>, where <i>r = √(I/A)</i> is the radius of gyration. The critical stress is <i>σcr = π²E/λ²</i>. Euler's formula only holds while <i>σcr</i> is below the yield stress. Short, stocky columns yield first, and the Johnson parabola is a common way to cover them: <i>σcr = σy − (σy λ)² / (4π²E)</i>, used when λ is below <i>π√(2E/σy)</i>.</p>
+    <h3>Frequently asked questions</h3>
+    <p><b>Is the Euler load safe to design to?</b> No. Real columns are never perfectly straight or centrally loaded, so codes use reduced strengths and safety factors. Use this to learn and to check textbook answers.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>BeamSketch · runs entirely in your browser · no sign-up, no tracking</span>
+    <a class="js-kofi" href="#" target="_blank" rel="noopener">☕ Support this site</a>
+  </div>
+</footer>
+
+<script>
+const $ = function(s){ return document.querySelector(s); };
+function f(v, d){ if (!isFinite(v)) return '–'; d = d === undefined ? 3 : d; return Number(v.toPrecision(Math.max(d, 1) + 1)).toLocaleString('en-GB', {maximumFractionDigits: 6}); }
+function n(id){ const e = $('#' + id); if (!e) return NaN; const v = e.value; return v === '' ? NaN : Number(v); }
+const SH = {
+  tube: [['D', 'Outer diameter D (mm)', 88.9], ['t', 'Wall thickness t (mm)', 5]],
+  circ: [['D', 'Diameter D (mm)', 50]],
+  rect: [['b', 'Smaller side b (mm)', 50], ['h', 'Larger side h (mm)', 100]],
+  shs:  [['B', 'Outer width B (mm)', 100], ['t', 'Wall thickness t (mm)', 5]],
+  custom: [['A', 'Area A (mm²)', 1300], ['I', 'Least I (×10⁶ mm⁴)', 1.1]]
+};
+function dims(){
+  const box = $('#dims'); box.innerHTML = '';
+  SH[$('#shape').value].forEach(function(d){
+    const l = document.createElement('label'); l.className = 'field';
+    l.innerHTML = '<span>' + d[1] + '</span><input id="d_' + d[0] + '" type="number" step="any" min="0" value="' + d[2] + '">';
+    box.appendChild(l); l.querySelector('input').addEventListener('input', render);
+  });
+  render();
+}
+function section(){
+  const sh = $('#shape').value, g = function(k){ return n('d_' + k); };
+  let A, I, how;
+  if (sh === 'tube'){ const D = g('D'), t = g('t'), d = D - 2*t; if (!(D > 0 && t > 0 && d >= 0)) return null; A = Math.PI*(D*D - d*d)/4; I = Math.PI*(Math.pow(D,4) - Math.pow(d,4))/64; how = 'A = π(D² − d²)/4, I = π(D⁴ − d⁴)/64, with d = D − 2t = ' + f(d) + ' mm'; }
+  if (sh === 'circ'){ const D = g('D'); if (!(D > 0)) return null; A = Math.PI*D*D/4; I = Math.PI*Math.pow(D,4)/64; how = 'A = πD²/4, I = πD⁴/64'; }
+  if (sh === 'rect'){ let b = g('b'), h = g('h'); if (!(b > 0 && h > 0)) return null; if (b > h){ const x = b; b = h; h = x; } A = b*h; I = h*Math.pow(b,3)/12; how = 'A = bh, least I = hb³/12 (buckling about the weak axis)'; }
+  if (sh === 'shs'){ const B = g('B'), t = g('t'), bi = B - 2*t; if (!(B > 0 && t > 0 && bi >= 0)) return null; A = B*B - bi*bi; I = (Math.pow(B,4) - Math.pow(bi,4))/12; how = 'A = B² − (B − 2t)², I = [B⁴ − (B − 2t)⁴]/12'; }
+  if (sh === 'custom'){ A = g('A'); I = g('I')*1e6; if (!(A > 0 && I > 0)) return null; how = 'A and I as entered'; }
+  return {A: A, I: I, how: how};
+}
+function render(){
+  const K = Number($('#K').value), L = n('L'), E = n('E'), fy = n('fy'), P = n('P'), sec = section();
+  const err = [];
+  if (!(L > 0)) err.push('Enter a positive length.'); if (!(E > 0)) err.push('Enter a positive E.'); if (!sec) err.push('Check the section sizes.');
+  if (err.length){ $('#errors').hidden = false; $('#errors').innerHTML = err.join('<br>'); return; }
+  $('#errors').hidden = true;
+  const Emp = E*1000, Le = K*L*1000;                       // N/mm², mm
+  const r = Math.sqrt(sec.I/sec.A), lam = Le/r;
+  const Pcr = Math.PI*Math.PI*Emp*sec.I/(Le*Le)/1000;      // kN
+  const scr = Math.PI*Math.PI*Emp/(lam*lam);              // MPa
+  const kv = [
+    ['Effective length KL', f(Le/1000) + ' m', 'K = ' + (K === 0.699 ? '0.7' : f(K))],
+    ['Radius of gyration r', f(r) + ' mm', 'A = ' + f(sec.A) + ' mm²,  I = ' + f(sec.I/1e6) + ' ×10⁶ mm⁴'],
+    ['Slenderness KL/r', f(lam), ''],
+    ['Euler critical load', f(Pcr) + ' kN', 'σcr = ' + f(scr) + ' MPa']
+  ];
+  let s = '<ol>';
+  s += '<li>Section properties (' + sec.how + '):<div class="eq">A = ' + f(sec.A, 5) + ' mm²\nI = ' + f(sec.I, 6) + ' mm⁴\nr = √(I/A) = ' + f(r) + ' mm</div></li>';
+  s += '<li>Effective length and slenderness:<div class="eq">KL = ' + (K === 0.699 ? '0.7' : f(K)) + ' × ' + f(L*1000) + ' = ' + f(Le, 5) + ' mm\nλ = KL/r = ' + f(Le, 5) + ' / ' + f(r) + ' = ' + f(lam) + '</div></li>';
+  s += '<li>Euler critical load:<div class="eq">P_cr = π²EI/(KL)² = π² × ' + f(Emp, 6) + ' × ' + f(sec.I, 6) + ' / ' + f(Le, 5) + '²\n     = ' + f(Pcr*1000, 6) + ' N = ' + f(Pcr) + ' kN\nσcr = P_cr/A = π²E/λ² = ' + f(scr) + ' MPa</div></li>';
+  let gov = Pcr, govName = 'Euler buckling';
+  if (fy > 0){
+    const lc = Math.PI*Math.sqrt(2*Emp/fy);
+    if (lam < lc){
+      const sj = fy - Math.pow(fy*lam, 2)/(4*Math.PI*Math.PI*Emp), Pj = sj*sec.A/1000;
+      gov = Pj; govName = 'Johnson (short column)';
+      kv.push(['Johnson critical load', f(Pj) + ' kN', 'λ = ' + f(lam) + ' < λc = ' + f(lc) + ', so Euler overestimates']);
+      s += '<li>Check the column is slender enough for Euler:<div class="eq">λc = π√(2E/σy) = ' + f(lc) + '\nλ = ' + f(lam) + ' < λc, so use the Johnson parabola:\nσcr = σy − (σy·λ)²/(4π²E) = ' + f(sj) + ' MPa\nP_cr = σcr × A = ' + f(Pj) + ' kN</div></li>';
+    } else {
+      kv.push(['Slender column', 'Euler applies', 'λ = ' + f(lam) + ' ≥ λc = ' + f(lc)]);
+      s += '<li>Check the column is slender enough for Euler:<div class="eq">λc = π√(2E/σy) = ' + f(lc) + '\nλ = ' + f(lam) + ' ≥ λc, so Euler buckling governs.</div></li>';
+    }
+    kv.push(['Squash load A·σy', f(sec.A*fy/1000) + ' kN', 'load to yield a very short column']);
+  }
+  if (P > 0){
+    const FoS = gov/P;
+    kv.push(['Factor of safety', f(FoS), govName + ' / applied load ' + (FoS >= 1 ? '✓' : '✗ buckles')]);
+    s += '<li>Factor of safety against buckling:<div class="eq">FoS = P_cr/P = ' + f(gov) + ' / ' + f(P) + ' = ' + f(FoS) + '</div></li>';
+  }
+  s += '</ol>';
+  $('#steps').innerHTML = s;
+  $('#kv').innerHTML = kv.map(function(a){ return '<div><small>' + a[0] + '</small><b>' + a[1] + '</b>' + (a[2] ? '<em>' + a[2] + '</em>' : '') + '</div>'; }).join('');
+  draw(Emp, fy, lam);
+}
+function draw(Emp, fy, lam){
+  const svg = $('#pic'), NS = 'http://www.w3.org/2000/svg'; svg.innerHTML = '';
+  const add = function(tag, at, txt){ const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; };
+  const x0 = 60, x1 = 610, y0 = 290, y1 = 30;
+  const lmax = Math.max(250, lam*1.25), smax = fy > 0 ? fy*1.25 : Math.max(1.6*Math.PI*Math.PI*Emp/(lam*lam), 50);
+  const X = function(l){ return x0 + l/lmax*(x1 - x0); }, Y = function(s){ return y0 - Math.min(s, smax)/smax*(y0 - y1); };
+  add('line', {x1: x0, x2: x1, y1: y0, y2: y0, stroke: '#6b7488'}); add('line', {x1: x0, x2: x0, y1: y0, y2: y1 - 10, stroke: '#6b7488'});
+  add('text', {x: x1, y: y0 + 32, 'text-anchor': 'end', fill: '#6b7488'}, 'slenderness KL/r');
+  add('text', {x: x0 + 6, y: y1 - 14, fill: '#6b7488'}, 'σcr (MPa)');
+  for (let l = 0; l <= lmax; l += 50){ add('text', {x: X(l), y: y0 + 14, 'text-anchor': 'middle', fill: '#6b7488', 'font-size': 10}, l); }
+  let d = '', first = true;
+  for (let l = 5; l <= lmax; l += 1){ const s = Math.PI*Math.PI*Emp/(l*l); if (s > smax*1.02) continue; d += (first ? 'M' : 'L') + X(l).toFixed(1) + ',' + Y(s).toFixed(1); first = false; }
+  add('path', {d: d, fill: 'none', stroke: '#1c64c4', 'stroke-width': 2, 'stroke-dasharray': fy > 0 ? '6 4' : ''});
+  add('text', {x: X(lmax) - 4, y: Y(Math.PI*Math.PI*Emp/(lmax*lmax)) - 8, 'text-anchor': 'end', fill: '#1c64c4'}, 'Euler');
+  if (fy > 0){
+    const lc = Math.PI*Math.sqrt(2*Emp/fy); let dj = '';
+    for (let l = 0; l <= Math.min(lc, lmax); l += 1){ const s = fy - Math.pow(fy*l, 2)/(4*Math.PI*Math.PI*Emp); dj += (l === 0 ? 'M' : 'L') + X(l).toFixed(1) + ',' + Y(s).toFixed(1); }
+    add('path', {d: dj, fill: 'none', stroke: '#b45309', 'stroke-width': 2.4});
+    add('text', {x: X(0) + 6, y: Y(fy) - 6, fill: '#b45309'}, 'Johnson (σy = ' + f(fy) + ')');
+    let de = ''; first = true;
+    for (let l = Math.ceil(lc); l <= lmax; l += 1){ de += (first ? 'M' : 'L') + X(l).toFixed(1) + ',' + Y(Math.PI*Math.PI*Emp/(l*l)).toFixed(1); first = false; }
+    add('path', {d: de, fill: 'none', stroke: '#1c64c4', 'stroke-width': 2.4});
+  }
+  let sNow = Math.PI*Math.PI*Emp/(lam*lam);
+  if (fy > 0 && lam < Math.PI*Math.sqrt(2*Emp/fy)) sNow = fy - Math.pow(fy*lam, 2)/(4*Math.PI*Math.PI*Emp);
+  add('line', {x1: X(lam), x2: X(lam), y1: y0, y2: Y(sNow), stroke: '#d9480f', 'stroke-dasharray': '4 3'});
+  add('circle', {cx: X(lam), cy: Y(sNow), r: 6, fill: '#d9480f'});
+  add('text', {x: X(lam) + 9, y: Y(sNow) - 8, fill: '#d9480f'}, 'your column');
+}
+$('#mat').addEventListener('change', function(){ if (this.value){ const p = this.value.split(','); $('#E').value = p[0]; $('#fy').value = p[1]; } render(); });
+$('#shape').addEventListener('change', dims);
+['K', 'L', 'E', 'fy', 'P'].forEach(function(id){ $('#' + id).addEventListener('input', render); $('#' + id).addEventListener('change', render); });
+dims();
+</script>
+</body>
+</html>

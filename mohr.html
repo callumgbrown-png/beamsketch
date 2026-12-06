@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohr's Circle Calculator – Principal Stresses &amp; Max Shear | BeamSketch</title>
+<meta name="description" content="Free Mohr's circle calculator for plane stress. Enter σx, σy and τxy to get the principal stresses, maximum shear stress, principal angles, von Mises stress and the stresses on any rotated plane, with the circle drawn and every step worked.">
+<meta name="keywords" content="mohr's circle calculator, principal stress calculator, maximum shear stress, plane stress transformation, von mises stress calculator, stress transformation">
+<meta property="og:title" content="Mohr's Circle Calculator – BeamSketch">
+<meta property="og:description" content="Principal stresses, max shear and stress transformation, with the circle drawn and the working shown.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14213d">
+<link rel="canonical" href="https://callumgbrown-png.github.io/beamsketch/mohr.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Crect x='5' y='13' width='22' height='4' fill='%23f7f5f0'/%3E%3Cpath d='M9 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M23 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M16 4v7' stroke='%23f59f00' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+<style>.pic{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#22345c"/><rect x="5" y="13" width="22" height="4" fill="#f7f5f0"/><path d="M9 17l-3 6h6z" fill="#f59f00"/><path d="M23 17l-3 6h6z" fill="#f59f00"/><path d="M16 4v7" stroke="#f59f00" stroke-width="2.5"/></svg>
+      BeamSketch
+    </a>
+    <div class="tagline">Mohr's circle for plane stress, with the working shown.</div>
+    <a class="kofi js-kofi" href="#" target="_blank" rel="noopener">☕ Support BeamSketch</a>
+  </div>
+</header>
+<nav class="tools" aria-label="Calculators"><div class="wrap">
+  <a href="./">Beam (SFD/BMD)</a><a href="./section.html">Section properties</a><a href="./torsion.html">Torsion</a><a href="./mohr.html">Mohr's circle</a><a href="./buckling.html">Buckling</a><a href="./practice.html">Practice problems</a>
+</div></nav>
+
+<main class="wrap app">
+  <aside class="panel" aria-label="Stress inputs">
+    <h2>Stresses on the element (MPa)</h2>
+    <div class="row2">
+      <label class="field"><span>σx</span><input id="sx" type="number" step="any" value="80"></label>
+      <label class="field"><span>σy</span><input id="sy" type="number" step="any" value="-40"></label>
+    </div>
+    <label class="field"><span>τxy</span><input id="txy" type="number" step="any" value="30"></label>
+    <p class="hint">Tension positive. τxy is positive when it acts in +y on the face whose outward normal is +x.</p>
+    <h2>Rotated plane <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></h2>
+    <label class="field"><span>Rotate the element by θ (°, anticlockwise +)</span><input id="th" type="number" step="any" placeholder="e.g. 30"></label>
+    <h2>Examples</h2>
+    <div class="btns" id="examples"></div>
+  </aside>
+
+  <section class="results" aria-live="polite">
+    <div class="card"><h3>Mohr's circle</h3><svg class="pic" id="pic" viewBox="0 0 640 400" role="img" aria-label="Mohr's circle"></svg>
+      <p class="hint" style="text-align:center;margin-top:6px">σ to the right, τ plotted positive downward, so a rotation θ on the element is 2θ in the same direction on the circle.</p></div>
+    <div class="card"><h3>Key results</h3><div class="kv" id="kv"></div></div>
+    <div class="card"><h3>Worked steps</h3><div class="steps" id="steps"></div></div>
+    <div class="actions no-print"><button class="b primary" onclick="window.print()">Print / save as PDF</button></div>
+    <div class="promo no-print js-sheet-only">
+      <p><b>Exam coming up?</b> The BeamSketch Formula Sheet fits every mechanics of materials formula you need on two A4 pages, for <span class="js-sheet-price">€2</span>.</p>
+      <a class="b gold js-sheet" href="#" target="_blank" rel="noopener">Get the Formula Sheet</a>
+    </div>
+  </section>
+</main>
+
+<section class="wrap learn">
+  <div class="card">
+    <h2>How to draw Mohr's circle</h2>
+    <p>Mohr's circle shows every combination of normal and shear stress that acts on the planes through one point. Each plane is a point on the circle, and turning the plane by an angle θ moves that point 2θ round the circle.</p>
+    <h3>1. Plot the two faces</h3>
+    <p>Plot point X at (σx, τxy) and point Y at (σy, −τxy). These are the stresses on the x and y faces of the element. The line joining them is a diameter.</p>
+    <h3>2. Centre and radius</h3>
+    <p>The centre sits on the σ axis at <i>C = (σx + σy)/2</i>. The radius is <i>R = √[((σx − σy)/2)² + τxy²]</i>.</p>
+    <h3>3. Principal stresses</h3>
+    <p>The circle crosses the σ axis at the principal stresses <i>σ₁ = C + R</i> and <i>σ₂ = C − R</i>, where the shear stress is zero. The principal planes are at <i>θp</i>, with <i>tan 2θp = 2τxy/(σx − σy)</i>.</p>
+    <h3>4. Maximum shear stress</h3>
+    <p>The top and bottom of the circle give the maximum in-plane shear stress <i>τmax = R</i>, on planes 45° from the principal planes, with normal stress <i>C</i> on them. For plane stress the third principal stress is zero, so the absolute maximum shear stress can be larger: it is half the biggest difference between σ₁, σ₂ and 0.</p>
+    <h3>Frequently asked questions</h3>
+    <p><b>Why plot shear stress downward?</b> With τ positive downward, the angle on the circle turns the same way as the element, which makes it much harder to get the direction wrong. Some textbooks plot τ upward and turn the opposite way; the stresses you get are the same.</p>
+    <p><b>What is the von Mises stress for?</b> It turns a combined stress state into one number to compare with the yield stress of a ductile metal.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>BeamSketch · runs entirely in your browser · no sign-up, no tracking</span>
+    <a class="js-kofi" href="#" target="_blank" rel="noopener">☕ Support this site</a>
+  </div>
+</footer>
+
+<script>
+const $ = function(s){ return document.querySelector(s); };
+function f(v, d){ if (!isFinite(v)) return '–'; if (Math.abs(v) < 5e-10) v = 0; let s = v.toFixed(d === undefined ? 2 : d); if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, ''); return s === '-0' ? '0' : s.replace('-', '−'); }
+function n(id){ const v = $('#' + id).value; return v === '' ? NaN : Number(v); }
+const EX = [['Pure shear', 0, 0, 50], ['Uniaxial tension', 100, 0, 0], ['Shaft: bending + torsion', 120, 0, 60], ['Biaxial with shear', 80, -40, 30]];
+
+function transform(sx, sy, t, th){
+  const c = Math.cos(2*th), s = Math.sin(2*th), C = (sx + sy)/2, D = (sx - sy)/2;
+  return {sx: C + D*c + t*s, sy: C - D*c - t*s, t: -D*s + t*c};
+}
+
+function render(){
+  const sx = n('sx'), sy = n('sy'), t = n('txy');
+  if (![sx, sy, t].every(isFinite)) return;
+  const C = (sx + sy)/2, D = (sx - sy)/2, R = Math.hypot(D, t);
+  const s1 = C + R, s2 = C - R;
+  const tp = (R === 0) ? 0 : 0.5*Math.atan2(2*t, sx - sy);   // angle from x to the sigma1 plane, anticlockwise
+  const ts = tp - Math.PI/4;
+  const tabs = Math.max(R, Math.abs(s1)/2, Math.abs(s2)/2);
+  const vm = Math.sqrt(s1*s1 - s1*s2 + s2*s2);
+  const deg = function(r){ return r*180/Math.PI; };
+  const th = n('th');
+  const kv = [
+    ['Principal stress σ₁', f(s1) + ' MPa', 'on the plane at θp = ' + f(deg(tp)) + '°'],
+    ['Principal stress σ₂', f(s2) + ' MPa', 'on the plane at ' + f(deg(tp) + 90) + '°'],
+    ['Max in-plane shear τmax', f(R) + ' MPa', 'at θs = ' + f(deg(ts)) + '°, with σ = ' + f(C) + ' MPa'],
+    ['Absolute max shear', f(tabs) + ' MPa', 'including σ₃ = 0 out of plane'],
+    ['Centre C', f(C) + ' MPa', 'average normal stress'],
+    ['Von Mises stress', f(vm) + ' MPa', 'compare with the yield stress']
+  ];
+  let rot = null;
+  if (isFinite(th)){ rot = transform(sx, sy, t, th*Math.PI/180); kv.push(['On the plane at θ = ' + f(th) + '°', 'σx′ = ' + f(rot.sx) + ' MPa', 'σy′ = ' + f(rot.sy) + ',  τx′y′ = ' + f(rot.t) + ' MPa']); }
+  $('#kv').innerHTML = kv.map(function(a){ return '<div><small>' + a[0] + '</small><b>' + a[1] + '</b><em>' + a[2] + '</em></div>'; }).join('');
+
+  let s = '<ol>';
+  s += '<li>Centre and radius:<div class="eq">C = (σx + σy)/2 = (' + f(sx) + ' + ' + f(sy) + ')/2 = ' + f(C) + ' MPa\nR = √[((σx − σy)/2)² + τxy²] = √[' + f(D) + '² + ' + f(t) + '²] = ' + f(R) + ' MPa</div></li>';
+  s += '<li>Principal stresses:<div class="eq">σ₁ = C + R = ' + f(C) + ' + ' + f(R) + ' = ' + f(s1) + ' MPa\nσ₂ = C − R = ' + f(C) + ' − ' + f(R) + ' = ' + f(s2) + ' MPa</div></li>';
+  s += '<li>Principal angle (from the x axis to the σ₁ plane):<div class="eq">tan 2θp = 2τxy/(σx − σy) = ' + f(2*t) + '/' + f(sx - sy) + '\n2θp = ' + f(deg(2*tp)) + '°,  θp = ' + f(deg(tp)) + '°</div></li>';
+  s += '<li>Maximum in-plane shear, 45° from the principal planes:<div class="eq">τmax = R = ' + f(R) + ' MPa at θs = θp − 45° = ' + f(deg(ts)) + '°</div></li>';
+  s += '<li>Von Mises equivalent stress (plane stress):<div class="eq">σvm = √(σ₁² − σ₁σ₂ + σ₂²) = ' + f(vm) + ' MPa</div></li>';
+  if (rot) s += '<li>Stresses on the plane rotated by θ = ' + f(th) + '°:<div class="eq">σx′  = C + D·cos2θ + τxy·sin2θ = ' + f(rot.sx) + ' MPa\nσy′  = C − D·cos2θ − τxy·sin2θ = ' + f(rot.sy) + ' MPa\nτx′y′ = −D·sin2θ + τxy·cos2θ = ' + f(rot.t) + ' MPa\n(D = (σx − σy)/2 = ' + f(D) + ' MPa)</div></li>';
+  s += '</ol>';
+  $('#steps').innerHTML = s;
+  draw(sx, sy, t, C, R, s1, s2, rot);
+}
+
+function draw(sx, sy, t, C, R, s1, s2, rot){
+  const svg = $('#pic'), NS = 'http://www.w3.org/2000/svg'; svg.innerHTML = '';
+  const add = function(tag, at, txt){ const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; };
+  const lo = Math.min(0, s2), hi = Math.max(0, s1), span = Math.max(hi - lo, 2*R, 1);
+  const S = Math.min(520/span, 300/(2*Math.max(R, span*0.05)));
+  const cx = 60 + (C - lo)*S + (520 - (hi - lo)*S)/2, cy = 200;
+  const X = function(sig){ return cx + (sig - C)*S; }, Y = function(tau){ return cy + tau*S; };
+  add('line', {x1: 20, x2: 620, y1: cy, y2: cy, stroke: '#6b7488'});
+  add('line', {x1: X(0), x2: X(0), y1: 20, y2: 380, stroke: '#6b7488'});
+  add('text', {x: 612, y: cy - 6, 'text-anchor': 'end', fill: '#6b7488'}, 'σ');
+  add('text', {x: X(0) + 6, y: 376, fill: '#6b7488'}, 'τ (+ down)');
+  add('circle', {cx: X(C), cy: cy, r: Math.max(R*S, 0.5), fill: 'rgba(28,100,196,.07)', stroke: '#1c64c4', 'stroke-width': 2});
+  add('line', {x1: X(sx), y1: Y(t), x2: X(sy), y2: Y(-t), stroke: '#14213d', 'stroke-width': 1.4, 'stroke-dasharray': '5 4'});
+  const pt = function(sig, tau, lab, col, dy){ add('circle', {cx: X(sig), cy: Y(tau), r: 5, fill: col}); add('text', {x: X(sig) + 8, y: Y(tau) + (dy || -8), fill: col}, lab); };
+  pt(sx, t, 'X (' + f(sx, 1) + ', ' + f(t, 1) + ')', '#d9480f');
+  pt(sy, -t, 'Y (' + f(sy, 1) + ', ' + f(-t, 1) + ')', '#d9480f');
+  pt(s1, 0, 'σ₁ = ' + f(s1, 1), '#0f766e', 18); pt(s2, 0, 'σ₂ = ' + f(s2, 1), '#0f766e', 18);
+  add('circle', {cx: X(C), cy: Y(-R), r: 4, fill: '#b45309'}); add('text', {x: X(C) + 8, y: Y(-R) - 6, fill: '#b45309'}, 'τmax = ' + f(R, 1));
+  add('circle', {cx: X(C), cy: cy, r: 3, fill: '#14213d'}); add('text', {x: X(C) - 4, y: cy - 8, 'text-anchor': 'end', fill: '#14213d'}, 'C');
+  if (rot){ add('line', {x1: X(rot.sx), y1: Y(rot.t), x2: X(rot.sy), y2: Y(-rot.t), stroke: '#6d28d9', 'stroke-width': 1.4}); pt(rot.sx, rot.t, 'X′', '#6d28d9'); pt(rot.sy, -rot.t, 'Y′', '#6d28d9'); }
+}
+
+EX.forEach(function(e){ const b = document.createElement('button'); b.className = 'b'; b.textContent = e[0];
+  b.addEventListener('click', function(){ $('#sx').value = e[1]; $('#sy').value = e[2]; $('#txy').value = e[3]; render(); }); $('#examples').appendChild(b); });
+document.querySelectorAll('input').forEach(function(i){ i.addEventListener('input', render); });
+render();
+</script>
+</body>
+</html>
