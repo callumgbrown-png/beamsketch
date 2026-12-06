@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeamSketch – Free Shear Force &amp; Bending Moment Diagram Calculator</title>
+<meta name="description" content="Free beam calculator for engineering students. Draw shear force (SFD), bending moment (BMD) and deflection diagrams for simply supported, overhanging and cantilever beams, with worked steps for the reactions.">
+<meta name="keywords" content="shear force diagram calculator, bending moment diagram calculator, beam calculator, SFD BMD, beam deflection calculator, cantilever, simply supported beam">
+<meta property="og:title" content="BeamSketch – Free SFD &amp; BMD Calculator">
+<meta property="og:description" content="Enter a beam and its loads and get the shear force, bending moment and deflection diagrams, with worked steps.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Crect x='5' y='13' width='22' height='4' fill='%23f7f5f0'/%3E%3Cpath d='M9 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M23 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M16 4v7' stroke='%23f59f00' stroke-width='2.5'/%3E%3C/svg%3E">
+<!-- ADS: once your site is approved for ads, paste the ad network's <script> tag here. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"BeamSketch","applicationCategory":"EducationalApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Free shear force, bending moment and deflection diagram calculator for beams, with worked steps."}
+</script>
+<style>
+:root{
+  --ink:#14213d; --ink2:#3d4a66; --mute:#6b7488; --line:#d9d5cb; --paper:#f7f5f0; --card:#ffffff;
+  --load:#d9480f; --react:#1c64c4; --sfd:#0f766e; --bmd:#b45309; --defl:#6d28d9; --accent:#f59f00;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);
+  background-image:linear-gradient(rgba(20,33,61,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.035) 1px,transparent 1px);background-size:24px 24px}
+a{color:var(--react)}
+header.top{background:var(--ink);color:#fff}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header.top .wrap{display:flex;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;color:#fff;text-decoration:none}
+.logo svg{flex:none}
+.tagline{color:#c3cad8;font-size:14px;flex:1;min-width:220px}
+.kofi{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--ink);font-weight:700;text-decoration:none;padding:9px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+.kofi:hover{filter:brightness(1.06)}
+main.app{display:grid;grid-template-columns:360px 1fr;gap:20px;padding-top:20px;padding-bottom:20px;align-items:start}
+@media (max-width:960px){main.app{grid-template-columns:1fr}}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.panel{padding:18px;position:sticky;top:12px}
+@media (max-width:960px){.panel{position:static}}
+.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:18px 0 8px}
+.panel h2:first-child{margin-top:0}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field>span,label>span{font-size:12.5px;color:var(--ink2);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select{font:inherit;font-family:var(--mono);font-size:14px;color:var(--ink);background:#fbfaf7;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+select{font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.hint{font-size:12.5px;color:var(--mute);margin:2px 0 10px}
+.load-row{border:1px solid var(--line);border-left:4px solid var(--load);border-radius:8px;padding:8px 10px 2px;margin-bottom:8px;background:#fffdfa}
+.load-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.tag{font-family:var(--mono);font-weight:700;color:var(--load)}
+.kind{font-size:12.5px;color:var(--mute);flex:1}
+.del{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;cursor:pointer;padding:0 4px;border-radius:6px}
+.del:hover{color:var(--load);background:#fdeee6}
+.load-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.load-fields label{display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
+.load-fields label>span{font-weight:500;font-size:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button.b{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 10px;cursor:pointer}
+button.b:hover{border-color:var(--ink2)}
+button.b.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+details{margin:4px 0 10px}
+summary{cursor:pointer;font-size:12.5px;color:var(--react);font-weight:600}
+.results{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+svg.plot{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none}
+svg text{font-family:var(--mono);font-size:12px}
+.readout{font-family:var(--mono);font-size:13px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:6px 18px;min-height:20px}
+.readout b{color:var(--ink)}
+#errors{background:#fff4ec;border:1px solid #f3b38c;color:#8a2c00;border-radius:10px;padding:10px 14px;font-size:14px}
+.stale svg.plot,.stale .kv,.stale .steps{opacity:.35}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.kv div{background:#fbfaf7;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.kv b{font-family:var(--mono);font-size:17px}
+.kv em{display:block;font-style:normal;color:var(--mute);font-size:12px;font-family:var(--mono)}
+.steps{font-size:14.5px}
+.steps ol{padding-left:20px;margin:6px 0}
+.steps li{margin-bottom:10px}
+.eq{font-family:var(--mono);font-size:13.5px;background:#fbfaf7;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:pre}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#copied{font-size:13px;color:var(--sfd);font-weight:600}
+.ad-slot{border:1px dashed var(--line);border-radius:10px;min-height:0}
+.ad-slot:empty{display:none}
+.learn{padding-bottom:30px}
+.learn .card{padding:22px 26px;line-height:1.65}
+.learn h2{margin:0 0 8px;font-size:22px;letter-spacing:-.01em}
+.learn h3{margin:22px 0 6px;font-size:16px}
+.learn p,.learn li{color:var(--ink2);max-width:78ch}
+footer{color:var(--mute);font-size:13px;padding:10px 0 40px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media print{
+  body{background:#fff}
+  header.top,.panel,.no-print,.learn,footer,.ad-slot{display:none !important}
+  main.app{display:block;padding:0}
+  .card{break-inside:avoid;border-color:#bbb;margin-bottom:10px}
+  .print-title{display:block !important}
+}
+@media (max-width:700px){
+  .card{overflow-x:auto}
+  svg.plot{min-width:660px;touch-action:pan-x pan-y}
+  svg text{font-size:13px}
+}
+.print-title{display:none;font-size:18px;font-weight:800;margin:0 0 8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#22345c"/><rect x="5" y="13" width="22" height="4" fill="#f7f5f0"/><path d="M9 17l-3 6h6z" fill="#f59f00"/><path d="M23 17l-3 6h6z" fill="#f59f00"/><path d="M16 4v7" stroke="#f59f00" stroke-width="2.5"/></svg>
+      BeamSketch
+    </a>
+    <div class="tagline">Free shear force, bending moment &amp; deflection diagrams, with worked steps.</div>
+    <a class="kofi" id="kofiTop" href="#" target="_blank" rel="noopener">☕ Support BeamSketch</a>
+  </div>
+</header>
+
+<main class="wrap app">
+  <!-- ============ INPUTS ============ -->
+  <aside class="panel" aria-label="Beam inputs">
+    <h2>Beam</h2>
+    <label class="field"><span>Support type</span>
+      <select id="type">
+        <option value="ss">Simply supported (pin + roller)</option>
+        <option value="cant">Cantilever (fixed at left end)</option>
+      </select>
+    </label>
+    <label class="field"><span>Length L (m)</span><input id="L" type="number" step="any" min="0"></label>
+    <div id="ssFields">
+      <div class="row2">
+        <label class="field"><span>Pin A at x (m)</span><input id="a" type="number" step="any" min="0"></label>
+        <label class="field"><span>Roller B at x (m)</span><input id="b" type="number" step="any" min="0"></label>
+      </div>
+      <p class="hint">Move a support in from the end to make an overhang.</p>
+    </div>
+
+    <h2>Loads</h2>
+    <p class="hint">Downward loads are positive. Enter a negative value for an upward load.</p>
+    <div id="loads"></div>
+    <div class="btns">
+      <button class="b" data-add="point">+ Point load</button>
+      <button class="b" data-add="dist">+ Distributed load</button>
+      <button class="b" data-add="moment">+ Moment</button>
+    </div>
+
+    <h2>Stiffness <span style="text-transform:none;letter-spacing:0;font-weight:500">(for deflection)</span></h2>
+    <label class="field"><span>Material</span>
+      <select id="mat">
+        <option value="200">Steel – E = 200 GPa</option>
+        <option value="69">Aluminium – E = 69 GPa</option>
+        <option value="30">Concrete – E = 30 GPa</option>
+        <option value="11">Timber (C24) – E = 11 GPa</option>
+        <option value="">Custom</option>
+      </select>
+    </label>
+    <div class="row2">
+      <label class="field"><span>E (GPa)</span><input id="E" type="number" step="any" min="0"></label>
+      <label class="field"><span>I (×10⁶ mm⁴)</span><input id="I" type="number" step="any" min="0"></label>
+    </div>
+    <details>
+      <summary>Work out I for a rectangular section</summary>
+      <div class="row2" style="margin-top:8px">
+        <label class="field"><span>Width b (mm)</span><input id="rb" type="number" step="any" value="100"></label>
+        <label class="field"><span>Depth h (mm)</span><input id="rh" type="number" step="any" value="200"></label>
+      </div>
+      <button class="b" id="useRect">Use I = bh³/12</button>
+    </details>
+
+    <h2>Examples</h2>
+    <div class="btns" id="examples"></div>
+  </aside>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="results" id="results" aria-live="polite">
+    <div class="print-title">BeamSketch – beam analysis</div>
+    <div id="errors" hidden></div>
+
+    <div class="card">
+      <h3>Loading diagram</h3>
+      <svg class="plot" id="beam" viewBox="0 0 800 236" role="img" aria-label="Beam loading diagram"></svg>
+      <div class="readout no-print" id="readout"><span>Move over a diagram to read values at any point.</span></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot" style="background:var(--sfd)"></span>Shear force diagram (kN)</h3>
+      <svg class="plot" id="sfd" viewBox="0 0 800 190" role="img" aria-label="Shear force diagram"></svg>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot" style="background:var(--bmd)"></span>Bending moment diagram (kN·m) <span style="font-weight:400;color:var(--mute);font-size:12.5px">sagging +</span></h3>
+      <svg class="plot" id="bmd" viewBox="0 0 800 190" role="img" aria-label="Bending moment diagram"></svg>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot" style="background:var(--defl)"></span>Deflection (mm)</h3>
+      <svg class="plot" id="defl" viewBox="0 0 800 190" role="img" aria-label="Deflected shape"></svg>
+    </div>
+
+    <div class="card">
+      <h3>Key results</h3>
+      <div class="kv" id="kv"></div>
+    </div>
+
+    <div class="card steps">
+      <h3>Worked steps</h3>
+      <div id="steps"></div>
+    </div>
+
+    <div class="actions no-print">
+      <button class="b primary" id="printBtn">Print / save as PDF</button>
+      <button class="b" id="shareBtn">Copy link to this beam</button>
+      <span id="copied"></span>
+    </div>
+
+    <!-- ADS: paste an ad unit inside this div once you're approved. It stays hidden while empty. -->
+    <div class="ad-slot no-print"></div>
+  </section>
+</main>
+
+<!-- ============ LEARN (helps people and search engines) ============ -->
+<section class="wrap learn">
+  <div class="card">
+    <h2>How to draw shear force and bending moment diagrams</h2>
+    <p>BeamSketch solves statically determinate beams: simply supported beams (with or without overhangs) and cantilevers. Add point loads, uniform or linearly varying distributed loads and applied moments. The diagrams update as you type, and the worked steps show how the support reactions are found so you can check your own hand calculation.</p>
+
+    <h3>1. Find the reactions</h3>
+    <p>Treat the whole beam as a free body. Take moments about one support to find the reaction at the other, then resolve vertically to find the remaining reaction. Replace each distributed load with its resultant: a uniform load <i>w</i> over length <i>a</i> becomes a single force <i>wa</i> at the middle of that length, and a triangular load becomes half its peak times its length, acting one third of the way from the tall end.</p>
+
+    <h3>2. Shear force</h3>
+    <p>The shear force at a section is the sum of the vertical forces to its left, with upward forces positive. It jumps at every point load and reaction, slopes under a distributed load, and stays flat where there is no load.</p>
+
+    <h3>3. Bending moment</h3>
+    <p>The bending moment at a section is the sum of the moments of the forces to its left, taken about that section. Sagging (the beam curving like a smile) is positive here. The bending moment is greatest or least where the shear force crosses zero, and it jumps at an applied moment.</p>
+
+    <h3>4. Deflection</h3>
+    <p>Deflection comes from integrating <i>M/EI</i> twice along the beam, using the support conditions: zero deflection at each support of a simply supported beam, or zero slope and deflection at the wall of a cantilever. Enter Young's modulus <i>E</i> and the second moment of area <i>I</i> to see it.</p>
+
+    <h3>Frequently asked questions</h3>
+    <p><b>Is BeamSketch free?</b> Yes. Everything runs in your browser and nothing you type is sent anywhere.<span class="kofi-mention"> If it saved you time, a coffee via the Support button keeps it going.</span></p>
+    <p><b>What units does it use?</b> Kilonewtons (kN) and metres (m), so moments are in kN·m. E is in GPa and I in ×10⁶ mm⁴, which gives deflection in millimetres.</p>
+    <p><b>Can I check my homework with it?</b> That's what it's for. Work the problem by hand first, then compare your reactions, peak values and diagram shapes.</p>
+    <p><b>Can I use it for real design?</b> It is a learning tool. Structural design needs codes of practice, load factors and checking by a qualified engineer.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>BeamSketch · runs entirely in your browser · no sign-up, no tracking</span>
+    <a id="kofiFoot" href="#" target="_blank" rel="noopener">☕ Support this site</a>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   CONFIG – change these before you publish
+   ===================================================================== */
+const CONFIG = {
+  kofiUrl: 'https://ko-fi.com/YOUR_KOFI_NAME'   // ← replace with your Ko-fi page
+};
+
+/* =====================================================================
+   SOLVER START  (pure maths, no DOM – kept separate so it can be tested)
+   Sign conventions: downward loads +, clockwise applied moments +,
+   reactions upward +, shear = sum of upward forces to the left,
+   bending moment sagging +.
+   ===================================================================== */
+function num(v){ return (v === '' || v === null || v === undefined) ? NaN : Number(v); }
+function fmt(v, d){
+  if (d === undefined) d = 2;
+  if (!isFinite(v)) return '–';
+  if (Math.abs(v) < 5e-10) v = 0;
+  let s = v.toFixed(d);
+  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  if (s === '-0') s = '0';
+  return s.replace('-', '−');
+}
+
+function solveBeam(s){
+  const errors = [];
+  const L = num(s.L);
+  if (!(L > 0)) errors.push('Beam length must be more than 0 m.');
+  const isSS = s.type !== 'cant';
+  const a = isSS ? num(s.a) : 0, b = isSS ? num(s.b) : L;
+  if (isSS && L > 0 && !(a >= 0 && b <= L + 1e-9 && b > a))
+    errors.push('Supports must sit between 0 and ' + fmt(L) + ' m, with A to the left of B.');
+
+  const pts = [], dists = [], moms = [];
+  let np = 0, nd = 0, nm = 0;
+  (s.loads || []).forEach(function(ld){
+    if (ld.kind === 'point'){
+      np++; const name = 'P' + np, x = num(ld.x), P = num(ld.P);
+      if (!isFinite(P)) errors.push(name + ': enter a load value.');
+      else if (!(x >= 0 && x <= L)) errors.push(name + ': position must be between 0 and ' + fmt(L) + ' m.');
+      else pts.push({x: x, P: P, name: name});
+    } else if (ld.kind === 'dist'){
+      nd++; const name = 'w' + nd;
+      const x1 = num(ld.x1), x2 = num(ld.x2), w1 = num(ld.w1), w2 = num(ld.w2);
+      if (!isFinite(w1) || !isFinite(w2)) errors.push(name + ': enter the start and end intensities.');
+      else if (!(x1 >= 0 && x2 <= L && x2 > x1)) errors.push(name + ': start and end must be between 0 and ' + fmt(L) + ' m, with start before end.');
+      else {
+        const t = x2 - x1, k = (w2 - w1) / t;
+        const W = (w1 + w2) / 2 * t;                 // resultant
+        const m0 = w1 * t * t / 2 + k * t * t * t / 3;  // moment of resultant about x1
+        dists.push({x1: x1, x2: x2, w1: w1, w2: w2, k: k, W: W, m0: m0,
+                    xbar: Math.abs(W) > 1e-12 ? x1 + m0 / W : NaN, name: name});
+      }
+    } else if (ld.kind === 'moment'){
+      nm++; const name = 'M' + nm, x = num(ld.x), M = num(ld.M);
+      if (!isFinite(M)) errors.push(name + ': enter a moment value.');
+      else if (!(x >= 0 && x <= L)) errors.push(name + ': position must be between 0 and ' + fmt(L) + ' m.');
+      else moms.push({x: x, M: M, name: name});
+    }
+  });
+  if (errors.length) return {errors: errors};
+
+  // ---- reactions ----
+  const r = isSS ? a : 0;
+  let F = 0, Mr = 0;   // total downward load; clockwise moment of loads about r
+  pts.forEach(function(p){ F += p.P; Mr += p.P * (p.x - r); });
+  dists.forEach(function(d){ F += d.W; Mr += d.m0 + d.W * (d.x1 - r); });
+  moms.forEach(function(c){ Mr += c.M; });
+  let reactions, MA = 0;
+  if (isSS){
+    const RB = Mr / (b - a), RA = F - RB;
+    reactions = [{x: a, R: RA, name: 'R_A'}, {x: b, R: RB, name: 'R_B'}];
+  } else {
+    reactions = [{x: 0, R: F, name: 'R_A'}];
+    MA = Mr;  // anticlockwise moment from the wall on the beam
+  }
+
+  // ---- shear & moment at any section ----
+  function isLeft(xi, x, side){ return side === 'L' ? xi < x - 1e-12 : xi <= x + 1e-12; }
+  function partial(d, x){
+    if (x <= d.x1) return [0, 0];
+    const t = Math.min(x, d.x2) - d.x1, D = x - d.x1;
+    return [d.w1 * t + d.k * t * t / 2,
+            d.w1 * (D * t - t * t / 2) + d.k * (D * t * t / 2 - t * t * t / 3)];
+  }
+  function V(x, side){
+    side = side || 'R'; let v = 0;
+    reactions.forEach(function(q){ if (isLeft(q.x, x, side)) v += q.R; });
+    pts.forEach(function(p){ if (isLeft(p.x, x, side)) v -= p.P; });
+    dists.forEach(function(d){ v -= partial(d, x)[0]; });
+    return v;
+  }
+  function M(x, side){
+    side = side || 'R'; let m = 0;
+    reactions.forEach(function(q){ if (isLeft(q.x, x, side)) m += q.R * (x - q.x); });
+    pts.forEach(function(p){ if (isLeft(p.x, x, side)) m -= p.P * (x - p.x); });
+    dists.forEach(function(d){ m -= partial(d, x)[1]; });
+    moms.forEach(function(c){ if (isLeft(c.x, x, side)) m += c.M; });
+    if (!isSS && isLeft(0, x, side)) m -= MA;
+    return m;
+  }
+
+  // ---- samples for plotting (both sides of every jump) ----
+  const keySet = [0, L];
+  reactions.forEach(function(q){ keySet.push(q.x); });
+  pts.forEach(function(p){ keySet.push(p.x); });
+  moms.forEach(function(c){ keySet.push(c.x); });
+  dists.forEach(function(d){ keySet.push(d.x1, d.x2); });
+  keySet.sort(function(p, q){ return p - q; });
+  const keys = [];
+  keySet.forEach(function(k){ if (!keys.length || Math.abs(k - keys[keys.length - 1]) > 1e-9) keys.push(k); });
+
+  const N = 600, xs = [];
+  for (let i = 0; i <= N; i++) xs.push(L * i / N);
+  const all = xs.filter(function(x){ return keys.every(function(k){ return Math.abs(k - x) > 1e-9; }); })
+                .map(function(x){ return {x: x, key: false}; })
+                .concat(keys.map(function(k){ return {x: k, key: true}; }))
+                .sort(function(p, q){ return p.x - q.x; });
+  const samples = [];
+  all.forEach(function(o){
+    if (o.key){
+      samples.push({x: o.x, V: V(o.x, 'L'), M: M(o.x, 'L')});
+      samples.push({x: o.x, V: V(o.x, 'R'), M: M(o.x, 'R')});
+    } else samples.push({x: o.x, V: V(o.x, 'R'), M: M(o.x, 'R')});
+  });
+
+  // ---- extremes ----
+  let vAbs = {v: 0, x: 0}, mMax = {v: -Infinity, x: 0}, mMin = {v: Infinity, x: 0};
+  samples.forEach(function(p){
+    if (Math.abs(p.V) > Math.abs(vAbs.v) + 1e-9) vAbs = {v: p.V, x: p.x};
+    if (p.M > mMax.v + 1e-9) mMax = {v: p.M, x: p.x};
+    if (p.M < mMin.v - 1e-9) mMin = {v: p.M, x: p.x};
+  });
+
+  return {L: L, isSS: isSS, a: a, b: b, pts: pts, dists: dists, moms: moms, reactions: reactions,
+          MA: MA, F: F, Mr: Mr, V: V, M: M, samples: samples, keys: keys,
+          vAbs: vAbs, mMax: mMax, mMin: mMin};
+}
+
+// Deflection by integrating M/EI twice (EI in kN·m², result in metres, upward +)
+function deflection(sol, EI){
+  const n = 4000, L = sol.L, dx = L / n, xs = [], th = [0], y = [0], k = [];
+  for (let i = 0; i <= n; i++){ xs.push(i * dx); k.push(sol.M(i * dx, 'R') / EI); }
+  for (let i = 1; i <= n; i++){
+    th[i] = th[i - 1] + (k[i - 1] + k[i]) / 2 * dx;
+    y[i]  = y[i - 1]  + (th[i - 1] + th[i]) / 2 * dx;
+  }
+  if (sol.isSS){
+    const ya = interp(xs, y, sol.a), yb = interp(xs, y, sol.b);
+    const C1 = -(yb - ya) / (sol.b - sol.a), C2 = -ya - C1 * sol.a;
+    for (let i = 0; i <= n; i++){ y[i] += C1 * xs[i] + C2; th[i] += C1; }
+  }
+  let ext = {v: 0, x: 0};
+  y.forEach(function(v, i){ if (Math.abs(v) > Math.abs(ext.v)) ext = {v: v, x: xs[i]}; });
+  return {xs: xs, y: y, th: th, ext: ext};
+}
+function interp(xs, ys, x){
+  if (x <= xs[0]) return ys[0];
+  const n = xs.length - 1;
+  if (x >= xs[n]) return ys[n];
+  const dx = xs[1] - xs[0], i = Math.min(n - 1, Math.floor((x - xs[0]) / dx)), t = (x - xs[i]) / dx;
+  return ys[i] + (ys[i + 1] - ys[i]) * t;
+}
+/* SOLVER END */
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const $ = function(s){ return document.querySelector(s); };
+const SVGNS = 'http://www.w3.org/2000/svg';
+const ML = 64, MR = 28;   // shared left/right margins so every diagram lines up
+function el(tag, attrs, parent){
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, str, attrs){
+  const t = el('text', Object.assign({x: x, y: y}, attrs || {}), parent);
+  t.textContent = str; return t;
+}
+
+const EXAMPLES = [
+  {label: 'Central point load', s: {type:'ss', L:6, a:0, b:6, E:200, I:100, loads:[{kind:'point', x:3, P:10}]}},
+  {label: 'Uniform load (UDL)', s: {type:'ss', L:6, a:0, b:6, E:200, I:100, loads:[{kind:'dist', x1:0, x2:6, w1:5, w2:5}]}},
+  {label: 'Triangular load', s: {type:'ss', L:6, a:0, b:6, E:200, I:100, loads:[{kind:'dist', x1:0, x2:6, w1:0, w2:9}]}},
+  {label: 'Cantilever', s: {type:'cant', L:3, a:0, b:3, E:200, I:100, loads:[{kind:'point', x:3, P:10}, {kind:'dist', x1:0, x2:3, w1:2, w2:2}]}},
+  {label: 'Overhanging beam', s: {type:'ss', L:8, a:0, b:6, E:200, I:100, loads:[{kind:'dist', x1:0, x2:6, w1:4, w2:4}, {kind:'point', x:8, P:12}]}},
+  {label: 'Applied moment', s: {type:'ss', L:5, a:0, b:5, E:200, I:100, loads:[{kind:'moment', x:2, M:20}]}}
+];
+const DEFAULT = {type:'ss', L:8, a:0, b:6, E:200, I:120,
+  loads:[{kind:'point', x:2.5, P:15}, {kind:'dist', x1:0, x2:8, w1:4, w2:4}, {kind:'point', x:8, P:8}]};
+
+let state = readHash() || JSON.parse(JSON.stringify(DEFAULT));
+let current = null;
+
+function readHash(){
+  try {
+    const m = location.hash.match(/#b=(.+)$/);
+    if (!m) return null;
+    const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    if (o && Array.isArray(o.loads)) return o;
+  } catch (e) {}
+  return null;
+}
+function writeHash(){
+  try { history.replaceState(null, '', '#b=' + btoa(unescape(encodeURIComponent(JSON.stringify(state))))); } catch (e) {}
+}
+
+// ---------- inputs ----------
+const KIND_NAME = {point: 'Point load', dist: 'Distributed load (uniform or varying)', moment: 'Applied moment'};
+const LOAD_FIELDS = {
+  point:  [['x', 'Position x (m)'], ['P', 'Load P (kN) ↓']],
+  dist:   [['x1', 'From x (m)'], ['x2', 'To x (m)'], ['w1', 'Start w (kN/m) ↓'], ['w2', 'End w (kN/m) ↓']],
+  moment: [['x', 'Position x (m)'], ['M', 'Moment (kN·m) ↻']]
+};
+
+function syncInputs(){
+  $('#type').value = state.type;
+  $('#L').value = state.L; $('#a').value = state.a; $('#b').value = state.b;
+  $('#E').value = state.E; $('#I').value = state.I;
+  const opt = Array.prototype.find.call($('#mat').options, function(o){ return o.value !== '' && Number(o.value) === num(state.E); });
+  $('#mat').value = opt ? opt.value : '';
+  $('#ssFields').style.display = state.type === 'cant' ? 'none' : '';
+}
+
+function buildLoads(){
+  const box = $('#loads'); box.innerHTML = '';
+  const count = {point: 0, dist: 0, moment: 0};
+  state.loads.forEach(function(ld, i){
+    count[ld.kind]++;
+    const tag = {point: 'P', dist: 'w', moment: 'M'}[ld.kind] + count[ld.kind];
+    const row = document.createElement('div');
+    row.className = 'load-row';
+    row.innerHTML = '<div class="load-head"><span class="tag">' + tag + '</span><span class="kind">' + KIND_NAME[ld.kind] +
+      '</span><button class="del" title="Remove" aria-label="Remove ' + tag + '">×</button></div><div class="load-fields"></div>';
+    const f = row.querySelector('.load-fields');
+    LOAD_FIELDS[ld.kind].forEach(function(pair){
+      const lab = document.createElement('label');
+      const sp = document.createElement('span'); sp.textContent = pair[1]; lab.appendChild(sp);
+      const inp = document.createElement('input');
+      inp.type = 'number'; inp.step = 'any'; inp.value = ld[pair[0]] === undefined ? '' : ld[pair[0]];
+      inp.addEventListener('input', function(){ ld[pair[0]] = inp.value; render(); });
+      lab.appendChild(inp); f.appendChild(lab);
+    });
+    row.querySelector('.del').addEventListener('click', function(){ state.loads.splice(i, 1); buildLoads(); render(); });
+    box.appendChild(row);
+  });
+  if (!state.loads.length) box.innerHTML = '<p class="hint">No loads yet. Add one below.</p>';
+}
+
+function bind(){
+  $('#type').addEventListener('change', function(){
+    state.type = this.value;
+    if (state.type === 'ss' && !(num(state.b) > num(state.a))) { state.a = 0; state.b = state.L; }
+    syncInputs(); render();
+  });
+  $('#L').addEventListener('input', function(){
+    const old = num(state.L);
+    state.L = this.value;
+    if (num(state.b) === old && num(this.value) > 0) { state.b = this.value; $('#b').value = this.value; }
+    render();
+  });
+  ['a', 'b', 'I'].forEach(function(k){ $('#' + k).addEventListener('input', function(){ state[k] = this.value; render(); }); });
+  $('#E').addEventListener('input', function(){ state.E = this.value; syncInputs(); render(); });
+  $('#mat').addEventListener('change', function(){ if (this.value) { state.E = Number(this.value); $('#E').value = state.E; render(); } });
+  $('#useRect').addEventListener('click', function(){
+    const bb = num($('#rb').value), hh = num($('#rh').value);
+    if (bb > 0 && hh > 0) { state.I = Number((bb * hh * hh * hh / 12 / 1e6).toPrecision(5)); $('#I').value = state.I; render(); }
+  });
+  document.querySelectorAll('[data-add]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const L = num(state.L) > 0 ? num(state.L) : 6, kind = btn.dataset.add;
+      if (kind === 'point') state.loads.push({kind: 'point', x: +(L / 2).toFixed(3), P: 10});
+      if (kind === 'dist') state.loads.push({kind: 'dist', x1: 0, x2: L, w1: 5, w2: 5});
+      if (kind === 'moment') state.loads.push({kind: 'moment', x: +(L / 2).toFixed(3), M: 10});
+      buildLoads(); render();
+    });
+  });
+  const ex = $('#examples');
+  EXAMPLES.forEach(function(e){
+    const btn = document.createElement('button'); btn.className = 'b'; btn.textContent = e.label;
+    btn.addEventListener('click', function(){ state = JSON.parse(JSON.stringify(e.s)); syncInputs(); buildLoads(); render(); });
+    ex.appendChild(btn);
+  });
+  $('#printBtn').addEventListener('click', function(){ window.print(); });
+  $('#shareBtn').addEventListener('click', function(){
+    writeHash();
+    const done = function(msg){ $('#copied').textContent = msg; setTimeout(function(){ $('#copied').textContent = ''; }, 2500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function(){ done('Link copied ✓'); }, function(){ done('Copy the address bar to share'); });
+    else done('Copy the address bar to share');
+  });
+  const kofiReady = CONFIG.kofiUrl.indexOf('YOUR_KOFI_NAME') < 0;
+  ['#kofiTop', '#kofiFoot'].forEach(function(s){ $(s).href = CONFIG.kofiUrl; $(s).style.display = kofiReady ? '' : 'none'; });
+  document.querySelectorAll('.kofi-mention').forEach(function(e){ e.style.display = kofiReady ? '' : 'none'; });
+
+  // hover cursor shared by all diagrams
+  ['#beam', '#sfd', '#bmd', '#defl'].forEach(function(s){
+    const svg = $(s);
+    svg.addEventListener('pointermove', function(ev){
+      if (!current) return;
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) / r.width * 800;
+      if (px < ML - 4 || px > 800 - MR + 4) return;
+      const x = Math.max(0, Math.min(current.L, (px - ML) / (800 - ML - MR) * current.L));
+      setCursor(x);
+    });
+  });
+}
+
+function X(x){ return ML + x / current.L * (800 - ML - MR); }
+
+function setCursor(x){
+  const px = X(x);
+  document.querySelectorAll('line.cur').forEach(function(l){ l.setAttribute('x1', px); l.setAttribute('x2', px); l.setAttribute('visibility', 'visible'); });
+  const parts = ['<span>x = <b>' + fmt(x) + ' m</b></span>',
+    '<span style="color:var(--sfd)">V = <b>' + fmt(current.V(x, 'R')) + ' kN</b></span>',
+    '<span style="color:var(--bmd)">M = <b>' + fmt(current.M(x, 'R')) + ' kN·m</b></span>'];
+  if (current.defl) parts.push('<span style="color:var(--defl)">δ = <b>' + fmt(interp(current.defl.xs, current.defl.y, x) * 1000) + ' mm</b></span>');
+  $('#readout').innerHTML = parts.join('');
+}
+
+// ---------- drawing ----------
+function defs(svg){
+  const d = el('defs', {}, svg);
+  [['ahL', 'var(--load)'], ['ahR', 'var(--react)']].forEach(function(p){
+    const m = el('marker', {id: p[0], viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse'}, d);
+    el('path', {d: 'M0,0 L10,5 L0,10 z', fill: p[1]}, m);
+  });
+  const pat = el('pattern', {id: 'hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'}, d);
+  el('line', {x1: 0, y1: 0, x2: 0, y2: 6, stroke: '#14213d', 'stroke-width': 1.4}, pat);
+}
+function arrow(svg, x1, y1, x2, y2, color, marker, w){
+  return el('line', {x1: x1, y1: y1, x2: x2, y2: y2, stroke: color, 'stroke-width': w || 2, 'marker-end': 'url(#' + marker + ')'}, svg);
+}
+function anchorFor(px){ return px < ML + 40 ? 'start' : (px > 800 - MR - 40 ? 'end' : 'middle'); }
+
+function drawBeam(sol){
+  const svg = $('#beam'); svg.innerHTML = ''; defs(svg);
+  const by = 104, bt = 8, L = sol.L, LOAD = 'var(--load)', REACT = 'var(--react)';
+
+  // distributed loads
+  let maxw = 1e-9;
+  sol.dists.forEach(function(d){ maxw = Math.max(maxw, Math.abs(d.w1), Math.abs(d.w2)); });
+  sol.dists.forEach(function(d){
+    const h1 = 10 + 34 * Math.abs(d.w1) / maxw, h2 = 10 + 34 * Math.abs(d.w2) / maxw;
+    const xa = X(d.x1), xb = X(d.x2), top = by - 3;
+    el('polygon', {points: xa + ',' + top + ' ' + xa + ',' + (top - h1) + ' ' + xb + ',' + (top - h2) + ' ' + xb + ',' + top, fill: 'var(--load)', 'fill-opacity': .1}, svg);
+    el('line', {x1: xa, y1: top - h1, x2: xb, y2: top - h2, stroke: LOAD, 'stroke-width': 1.5}, svg);
+    const n = Math.max(2, Math.round((xb - xa) / 24));
+    for (let j = 0; j <= n; j++){
+      const xx = xa + (xb - xa) * j / n, hh = h1 + (h2 - h1) * j / n, w = d.w1 + (d.w2 - d.w1) * j / n;
+      if (Math.abs(w) < 1e-9 || hh < 12) continue;
+      if (w > 0) arrow(svg, xx, top - hh, xx, top, LOAD, 'ahL', 1.3);
+      else arrow(svg, xx, top, xx, top - hh, LOAD, 'ahL', 1.3);
+    }
+    const mid = (xa + xb) / 2;
+    const lab = d.name + ' = ' + fmt(d.w1) + (Math.abs(d.w1 - d.w2) > 1e-12 ? '→' + fmt(d.w2) : '') + ' kN/m';
+    txt(svg, mid, top - Math.max(h1, h2) - 6, lab, {'text-anchor': anchorFor(mid), fill: LOAD});
+  });
+
+  // point loads
+  sol.pts.forEach(function(p){
+    const x = X(p.x);
+    if (p.P >= 0) arrow(svg, x, 30, x, by - 3, LOAD, 'ahL', 2.2);
+    else arrow(svg, x, by - 3, x, 32, LOAD, 'ahL', 2.2);
+    txt(svg, x, 20, p.name + ' = ' + fmt(p.P) + ' kN', {'text-anchor': anchorFor(x), fill: LOAD, 'font-weight': 700});
+  });
+
+  // beam
+  el('rect', {x: X(0), y: by, width: X(L) - X(0), height: bt, rx: 2, fill: '#14213d'}, svg);
+
+  // applied moments
+  sol.moms.forEach(function(c){
+    const cx = X(c.x), cy = by + bt / 2, r = 20;
+    const d = c.M >= 0 ? 'M ' + (cx - r) + ' ' + cy + ' A ' + r + ' ' + r + ' 0 0 1 ' + (cx + r) + ' ' + cy
+                       : 'M ' + (cx + r) + ' ' + cy + ' A ' + r + ' ' + r + ' 0 0 0 ' + (cx - r) + ' ' + cy;
+    el('path', {d: d, fill: 'none', stroke: LOAD, 'stroke-width': 2, 'marker-end': 'url(#ahL)'}, svg);
+    txt(svg, cx, cy - r - 8, c.name + ' = ' + fmt(Math.abs(c.M)) + ' kN·m ' + (c.M >= 0 ? '↻' : '↺'), {'text-anchor': anchorFor(cx), fill: LOAD, 'font-weight': 700});
+  });
+
+  // supports + reactions
+  const sy = by + bt;
+  if (sol.isSS){
+    const xa = X(sol.a), xb = X(sol.b);
+    el('polygon', {points: xa + ',' + sy + ' ' + (xa - 12) + ',' + (sy + 20) + ' ' + (xa + 12) + ',' + (sy + 20), fill: '#fff', stroke: '#14213d', 'stroke-width': 2}, svg);
+    el('rect', {x: xa - 18, y: sy + 20, width: 36, height: 6, fill: 'url(#hatch)'}, svg);
+    el('line', {x1: xa - 18, y1: sy + 20, x2: xa + 18, y2: sy + 20, stroke: '#14213d', 'stroke-width': 2}, svg);
+    el('polygon', {points: xb + ',' + sy + ' ' + (xb - 11) + ',' + (sy + 15) + ' ' + (xb + 11) + ',' + (sy + 15), fill: '#fff', stroke: '#14213d', 'stroke-width': 2}, svg);
+    el('circle', {cx: xb - 6, cy: sy + 19, r: 4, fill: '#fff', stroke: '#14213d', 'stroke-width': 1.6}, svg);
+    el('circle', {cx: xb + 6, cy: sy + 19, r: 4, fill: '#fff', stroke: '#14213d', 'stroke-width': 1.6}, svg);
+    el('line', {x1: xb - 18, y1: sy + 24, x2: xb + 18, y2: sy + 24, stroke: '#14213d', 'stroke-width': 2}, svg);
+    sol.reactions.forEach(function(q){
+      const x = X(q.x);
+      if (q.R >= 0) arrow(svg, x, sy + 76, x, sy + 34, REACT, 'ahR', 2.2);
+      else arrow(svg, x, sy + 34, x, sy + 76, REACT, 'ahR', 2.2);
+      const anc = x > 800 - MR - 120 ? 'end' : 'start';
+      txt(svg, anc === 'end' ? x - 8 : x + 8, sy + 62, q.name.replace('_', '') + ' = ' + fmt(Math.abs(q.R)) + ' kN ' + (q.R >= 0 ? '↑' : '↓'), {'text-anchor': anc, fill: REACT, 'font-weight': 700});
+    });
+  } else {
+    const x0 = X(0);
+    el('rect', {x: x0 - 14, y: by - 36, width: 14, height: 80, fill: 'url(#hatch)'}, svg);
+    el('line', {x1: x0, y1: by - 36, x2: x0, y2: by + 44, stroke: '#14213d', 'stroke-width': 2.5}, svg);
+    const q = sol.reactions[0];
+    if (q.R >= 0) arrow(svg, x0 + 6, sy + 76, x0 + 6, sy + 8, REACT, 'ahR', 2.2);
+    else arrow(svg, x0 + 6, sy + 8, x0 + 6, sy + 76, REACT, 'ahR', 2.2);
+    txt(svg, x0 + 14, sy + 56, 'RA = ' + fmt(Math.abs(q.R)) + ' kN ' + (q.R >= 0 ? '↑' : '↓'), {fill: REACT, 'font-weight': 700});
+    txt(svg, x0 + 14, sy + 74, 'MA = ' + fmt(Math.abs(sol.MA)) + ' kN·m ' + (sol.MA >= 0 ? '↺' : '↻'), {fill: REACT, 'font-weight': 700});
+  }
+
+  // dimension line
+  const dy = 222;
+  el('line', {x1: X(0), y1: dy, x2: X(L), y2: dy, stroke: '#6b7488', 'stroke-width': 1}, svg);
+  sol.keys.forEach(function(k){ el('line', {x1: X(k), y1: dy - 5, x2: X(k), y2: dy + 5, stroke: '#6b7488', 'stroke-width': 1}, svg); });
+  const lab = txt(svg, (X(0) + X(L)) / 2, dy + 4, ' L = ' + fmt(L) + ' m ', {'text-anchor': 'middle', fill: '#3d4a66'});
+  const bb = {w: lab.textContent.length * 7.3};
+  el('rect', {x: (X(0) + X(L)) / 2 - bb.w / 2, y: dy - 9, width: bb.w, height: 16, fill: '#fff'}, svg).parentNode.insertBefore(svg.lastChild, lab);
+
+  el('line', {class: 'cur', x1: 0, x2: 0, y1: 6, y2: 206, stroke: '#14213d', 'stroke-dasharray': '3 3', visibility: 'hidden'}, svg);
+}
+
+function drawChart(id, data, o){
+  const svg = $(id); svg.innerHTML = '';
+  const W = 800, H = 190, mt = 22, mb = 26;
+  let ymin = 0, ymax = 0;
+  data.forEach(function(p){ if (p[1] < ymin) ymin = p[1]; if (p[1] > ymax) ymax = p[1]; });
+  if (ymax - ymin < 1e-9) { ymax = 1; ymin = -1; }
+  const pad = (ymax - ymin) * 0.16, top = ymax + pad, bot = ymin - pad;
+  const Y = function(v){ return mt + (top - v) / (top - bot) * (H - mt - mb); };
+
+  // key-position grid
+  let lastLab = -1e9;
+  current.keys.forEach(function(k){
+    const px = X(k);
+    el('line', {x1: px, y1: mt - 6, x2: px, y2: H - mb, stroke: '#e6e2d8', 'stroke-width': 1}, svg);
+    if (px - lastLab > 30){ txt(svg, px, H - 8, fmt(k), {'text-anchor': 'middle', fill: '#6b7488', 'font-size': 11}); lastLab = px; }
+  });
+  // zero axis
+  el('line', {x1: X(0), y1: Y(0), x2: X(current.L), y2: Y(0), stroke: '#14213d', 'stroke-width': 1.2}, svg);
+  txt(svg, ML - 8, Y(0) + 4, '0', {'text-anchor': 'end', fill: '#6b7488', 'font-size': 11});
+
+  // area + line
+  let area = 'M' + X(data[0][0]) + ',' + Y(0), line = '';
+  data.forEach(function(p, i){ const s = X(p[0]) + ',' + Y(p[1]); area += 'L' + s; line += (i ? 'L' : 'M') + s; });
+  area += 'L' + X(data[data.length - 1][0]) + ',' + Y(0) + 'Z';
+  el('path', {d: area, fill: o.color, 'fill-opacity': .14}, svg);
+  el('path', {d: line, fill: 'none', stroke: o.color, 'stroke-width': 2.2, 'stroke-linejoin': 'round'}, svg);
+
+  // extreme labels
+  let hi = null, lo = null;
+  data.forEach(function(p){ if (!hi || p[1] > hi[1] + 1e-9) hi = p; if (!lo || p[1] < lo[1] - 1e-9) lo = p; });
+  [[hi, -8], [lo, 16]].forEach(function(e){
+    const p = e[0];
+    if (!p || Math.abs(p[1]) < 1e-6) return;
+    if (e[1] > 0 && hi === lo) return;
+    const px = X(p[0]), py = Y(p[1]);
+    el('circle', {cx: px, cy: py, r: 3.5, fill: o.color}, svg);
+    txt(svg, px, py + e[1], fmt(p[1]) + ' ' + o.unit, {'text-anchor': anchorFor(px), fill: o.color, 'font-weight': 700});
+  });
+  el('line', {class: 'cur', x1: 0, x2: 0, y1: mt - 8, y2: H - mb, stroke: '#14213d', 'stroke-dasharray': '3 3', visibility: 'hidden'}, svg);
+}
+
+function chartMessage(id, msg){
+  const svg = $(id); svg.innerHTML = '';
+  txt(svg, 400, 100, msg, {'text-anchor': 'middle', fill: '#6b7488', 'font-size': 14});
+}
+
+// ---------- results ----------
+function arrowWord(v){ return v >= 0 ? '↑' : '↓'; }
+function paren(v){ return v < 0 ? '(' + fmt(v) + ')' : fmt(v); }
+
+function keyResults(sol){
+  const items = [];
+  sol.reactions.forEach(function(q){
+    items.push(['Reaction ' + q.name.replace('_', ''), fmt(Math.abs(q.R)) + ' kN ' + arrowWord(q.R), 'at x = ' + fmt(q.x) + ' m']);
+  });
+  if (!sol.isSS) items.push(['Fixed-end moment MA', fmt(Math.abs(sol.MA)) + ' kN·m', sol.MA >= 0 ? 'anticlockwise on the beam' : 'clockwise on the beam']);
+  items.push(['Max shear |V|', fmt(Math.abs(sol.vAbs.v)) + ' kN', 'at x = ' + fmt(sol.vAbs.x) + ' m']);
+  if (sol.mMax.v > 1e-9) items.push(['Max sagging moment', fmt(sol.mMax.v) + ' kN·m', 'at x = ' + fmt(sol.mMax.x) + ' m']);
+  if (sol.mMin.v < -1e-9) items.push(['Max hogging moment', fmt(sol.mMin.v) + ' kN·m', 'at x = ' + fmt(sol.mMin.x) + ' m']);
+  if (sol.defl){
+    const e = sol.defl.ext, mm = e.v * 1000;
+    items.push(['Max deflection', fmt(Math.abs(mm)) + ' mm ' + (mm <= 0 ? '↓' : '↑'),
+      'at x = ' + fmt(e.x) + ' m' + (Math.abs(mm) > 1e-6 ? ' · L/' + Math.round(sol.L * 1000 / Math.abs(mm)) : '')]);
+    items.push(['Flexural rigidity EI', fmt(sol.EI, 0) + ' kN·m²', 'E = ' + fmt(num(state.E)) + ' GPa, I = ' + fmt(num(state.I), 3) + '×10⁶ mm⁴']);
+  }
+  $('#kv').innerHTML = items.map(function(i){ return '<div><small>' + i[0] + '</small><b>' + i[1] + '</b><em>' + i[2] + '</em></div>'; }).join('');
+}
+
+function steps(sol){
+  const out = [];
+  // 1. loads
+  const lines = [];
+  sol.pts.forEach(function(p){ lines.push(p.name + ' = ' + fmt(p.P) + ' kN at x = ' + fmt(p.x) + ' m'); });
+  sol.dists.forEach(function(d){
+    const uni = Math.abs(d.w1 - d.w2) < 1e-12;
+    const shape = uni ? fmt(d.w1) + ' kN/m × ' + fmt(d.x2 - d.x1) + ' m'
+                      : '½ × (' + fmt(d.w1) + ' + ' + fmt(d.w2) + ') kN/m × ' + fmt(d.x2 - d.x1) + ' m';
+    lines.push(d.name + ' (' + fmt(d.x1) + '–' + fmt(d.x2) + ' m): W = ' + shape + ' = ' + fmt(d.W) + ' kN' +
+      (isFinite(d.xbar) ? ', acting at x̄ = ' + fmt(d.xbar, 3) + ' m' : ''));
+  });
+  sol.moms.forEach(function(c){ lines.push(c.name + ' = ' + fmt(Math.abs(c.M)) + ' kN·m ' + (c.M >= 0 ? 'clockwise' : 'anticlockwise') + ' at x = ' + fmt(c.x) + ' m'); });
+  lines.push('Total downward load ΣF = ' + fmt(sol.F) + ' kN');
+  out.push('<li><b>Replace each load with a single force.</b> Distributed loads act at their centroid.<div class="eq">' + lines.join('\n') + '</div></li>');
+
+  // moment terms about reference point
+  const r = sol.isSS ? sol.a : 0, terms = [], nums = [];
+  sol.pts.forEach(function(p){ terms.push(fmt(p.P) + ' × ' + paren(p.x - r)); nums.push(p.P * (p.x - r)); });
+  sol.dists.forEach(function(d){
+    if (isFinite(d.xbar)) { terms.push(fmt(d.W) + ' × ' + paren(d.xbar - r)); }
+    else terms.push('(' + d.name + ' couple)');
+    nums.push(d.m0 + d.W * (d.x1 - r));
+  });
+  sol.moms.forEach(function(c){ terms.push(paren(c.M)); nums.push(c.M); });
+  const termStr = terms.length ? terms.join(' + ') : '0';
+  const numStr = nums.length ? nums.map(paren).join(' + ') : '0';
+
+  if (sol.isSS){
+    const RA = sol.reactions[0], RB = sol.reactions[1], span = sol.b - sol.a;
+    out.push('<li><b>Take moments about A (x = ' + fmt(sol.a) + ' m)</b>, clockwise positive. R_A passes through A, so it drops out.' +
+      '<div class="eq">R_B × ' + fmt(span) + ' = ' + termStr + '\n' +
+      'R_B × ' + fmt(span) + ' = ' + numStr + ' = ' + fmt(sol.Mr) + ' kN·m\n' +
+      'R_B = ' + fmt(sol.Mr) + ' ÷ ' + fmt(span) + ' = ' + fmt(RB.R, 3) + ' kN ' + arrowWord(RB.R) + '</div></li>');
+    out.push('<li><b>Resolve vertically.</b><div class="eq">R_A + R_B = ΣF = ' + fmt(sol.F) + ' kN\n' +
+      'R_A = ' + fmt(sol.F) + ' − ' + paren(RB.R) + ' = ' + fmt(RA.R, 3) + ' kN ' + arrowWord(RA.R) + '</div></li>');
+    // check about B
+    let chk = 0;
+    sol.pts.forEach(function(p){ chk += p.P * (p.x - sol.b); });
+    sol.dists.forEach(function(d){ chk += d.m0 + d.W * (d.x1 - sol.b); });
+    sol.moms.forEach(function(c){ chk += c.M; });
+    chk += RA.R * (sol.b - sol.a);
+    out.push('<li><b>Check:</b> taking moments about B gives ' + fmt(chk, 3) + ' kN·m' + (Math.abs(chk) < 1e-6 ? ', so the beam is in equilibrium ✓' : '') + '.</li>');
+  } else {
+    out.push('<li><b>Resolve vertically.</b> The wall must carry all the load.<div class="eq">R_A = ΣF = ' + fmt(sol.F, 3) + ' kN ' + arrowWord(sol.F) + '</div></li>');
+    out.push('<li><b>Take moments about the wall (x = 0)</b>, clockwise positive. The wall moment balances the loads.' +
+      '<div class="eq">M_A = ' + termStr + '\n' + 'M_A = ' + numStr + ' = ' + fmt(sol.MA, 3) + ' kN·m ' + (sol.MA >= 0 ? '(anticlockwise on the beam)' : '(clockwise on the beam)') +
+      '\nBending moment at the wall = −M_A = ' + fmt(-sol.MA, 3) + ' kN·m ' + (sol.MA >= 0 ? '(hogging)' : '(sagging)') + '</div></li>');
+  }
+  out.push('<li><b>Draw the diagrams.</b> Work from left to right: shear jumps at each point load and reaction and slopes under distributed loads; bending moment is the running area under the shear diagram' +
+    (sol.moms.length ? ', plus a jump at each applied moment' : '') + '. The largest moments occur where the shear crosses zero.</li>');
+  $('#steps').innerHTML = '<ol>' + out.join('') + '</ol>';
+}
+
+function render(){
+  writeHash();
+  const sol = solveBeam(state);
+  const errBox = $('#errors');
+  if (sol.errors){
+    errBox.innerHTML = sol.errors.map(function(e){ return '<div>⚠ ' + e + '</div>'; }).join('');
+    errBox.hidden = false; $('#results').classList.add('stale'); return;
+  }
+  errBox.hidden = true; $('#results').classList.remove('stale');
+  current = sol;
+  $('#readout').innerHTML = '<span>Move over a diagram to read values at any point.</span>';
+  const E = num(state.E), I = num(state.I);
+  sol.EI = E > 0 && I > 0 ? E * I : NaN;          // GPa × 10⁶mm⁴ = kN·m²
+  sol.defl = isFinite(sol.EI) ? deflection(sol, sol.EI) : null;
+
+  drawBeam(sol);
+  drawChart('#sfd', sol.samples.map(function(p){ return [p.x, p.V]; }), {color: 'var(--sfd)', unit: 'kN'});
+  drawChart('#bmd', sol.samples.map(function(p){ return [p.x, p.M]; }), {color: 'var(--bmd)', unit: 'kN·m'});
+  if (sol.defl){
+    const d = [];
+    for (let i = 0; i < sol.defl.xs.length; i += 5) d.push([sol.defl.xs[i], sol.defl.y[i] * 1000]);
+    d.push([sol.defl.xs[sol.defl.xs.length - 1], sol.defl.y[sol.defl.y.length - 1] * 1000]);
+    drawChart('#defl', d, {color: 'var(--defl)', unit: 'mm'});
+  } else chartMessage('#defl', 'Enter E and I to see the deflected shape.');
+  keyResults(sol);
+  steps(sol);
+}
+
+syncInputs(); buildLoads(); bind(); render();
+</script>
+</body>
+</html>
