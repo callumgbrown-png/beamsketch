@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Moment of Area Calculator – I, Centroid &amp; Section Modulus | BeamSketch</title>
+<meta name="description" content="Free second moment of area (moment of inertia) calculator for rectangle, hollow box, circle, tube, I-beam, T-section, channel and angle sections. Finds the centroid, Ixx, Iyy, section modulus and radius of gyration, with the full worked table.">
+<meta name="keywords" content="second moment of area calculator, moment of inertia calculator, I beam moment of inertia, T section centroid, section modulus calculator, parallel axis theorem">
+<meta property="og:title" content="Second Moment of Area Calculator – BeamSketch">
+<meta property="og:description" content="Centroid, Ixx, Iyy and section modulus for common sections, with the parallel axis working shown.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14213d">
+<link rel="canonical" href="https://callumgbrown-png.github.io/beamsketch/section.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Crect x='5' y='13' width='22' height='4' fill='%23f7f5f0'/%3E%3Cpath d='M9 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M23 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M16 4v7' stroke='%23f59f00' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+<style>
+.shape{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+table.parts{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:13px}
+table.parts th,table.parts td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+table.parts th:first-child,table.parts td:first-child{text-align:left}
+table.parts th{color:var(--mute);font-weight:600;font-family:system-ui,sans-serif;font-size:12px}
+table.parts tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.tblwrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#22345c"/><rect x="5" y="13" width="22" height="4" fill="#f7f5f0"/><path d="M9 17l-3 6h6z" fill="#f59f00"/><path d="M23 17l-3 6h6z" fill="#f59f00"/><path d="M16 4v7" stroke="#f59f00" stroke-width="2.5"/></svg>
+      BeamSketch
+    </a>
+    <div class="tagline">Second moment of area, centroid &amp; section modulus, with the working shown.</div>
+    <a class="kofi js-kofi" href="#" target="_blank" rel="noopener">☕ Support BeamSketch</a>
+  </div>
+</header>
+<nav class="tools" aria-label="Calculators"><div class="wrap">
+  <a href="./">Beam (SFD/BMD)</a><a href="./section.html">Section properties</a><a href="./torsion.html">Torsion</a><a href="./practice.html">Practice problems</a>
+</div></nav>
+
+<main class="wrap app">
+  <aside class="panel" aria-label="Section inputs">
+    <h2>Section</h2>
+    <label class="field"><span>Shape</span>
+      <select id="shape">
+        <option value="rect">Rectangle</option>
+        <option value="box">Hollow rectangle (box)</option>
+        <option value="circ">Solid circle</option>
+        <option value="tube">Circular tube</option>
+        <option value="isec" selected>I-section (symmetric)</option>
+        <option value="tsec">T-section</option>
+        <option value="chan">Channel</option>
+        <option value="angle">Angle (L-section)</option>
+      </select>
+    </label>
+    <div id="dims"></div>
+    <p class="hint">All dimensions in millimetres.</p>
+    <h2>Bending stress check <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></h2>
+    <label class="field"><span>Bending moment M about x–x (kN·m)</span><input id="M" type="number" step="any" placeholder="e.g. 50"></label>
+    <p class="hint">Gives σ = M·y / I at the top and bottom fibres.</p>
+  </aside>
+
+  <section class="results" aria-live="polite">
+    <div id="errors" hidden></div>
+    <div class="card"><h3>Section</h3><svg class="shape" id="pic" viewBox="0 0 420 340" role="img" aria-label="Section drawing"></svg></div>
+    <div class="card"><h3>Properties</h3><div class="kv" id="kv"></div></div>
+    <div class="card"><h3>Worked table (parallel axis theorem)</h3><div class="steps" id="steps"></div></div>
+    <div class="actions no-print">
+      <a class="b primary" id="toBeam" href="./">Use this Ixx in the beam calculator →</a>
+      <button class="b" onclick="window.print()">Print / save as PDF</button>
+    </div>
+    <div class="promo no-print js-pack-only">
+      <p><b>Exam coming up?</b> The BeamSketch Practice Pack has 24 SFD/BMD problems with full worked solutions, for <span class="js-pack-price">€4</span>.</p>
+      <a class="b gold js-pack" href="#" target="_blank" rel="noopener">Get the Practice Pack</a>
+    </div>
+  </section>
+</main>
+
+<section class="wrap learn">
+  <div class="card">
+    <h2>How to find the second moment of area of a section</h2>
+    <p>The second moment of area <i>I</i> measures how well a cross-section resists bending. The further material sits from the neutral axis, the more it adds, which is why I-beams put most of their steel in the flanges. This calculator splits each shape into rectangles (or circles), finds the centroid, then uses the parallel axis theorem, the same tabular method used in most mechanics of materials courses.</p>
+    <h3>1. Split the section into simple parts</h3>
+    <p>Choose rectangles whose own centroid and own <i>I</i> you know: <i>bh³/12</i> for a rectangle about its own centroid and <i>πD⁴/64</i> for a circle. A hole is a part with negative area.</p>
+    <h3>2. Find the centroid</h3>
+    <p>Measure each part's centroid height <i>y</i> from a reference line (here, the bottom of the section). The centroid of the whole section is <i>ȳ = ΣAy / ΣA</i>. The neutral axis in bending passes through it.</p>
+    <h3>3. Parallel axis theorem</h3>
+    <p>Move each part's own <i>I</i> to the neutral axis: <i>I = I₀ + A·d²</i>, where <i>d</i> is the distance from the part's centroid to the section centroid. Add the parts up (subtracting holes) to get <i>Ixx</i>.</p>
+    <h3>4. Section modulus and bending stress</h3>
+    <p>The elastic section modulus is <i>Z = I / y_max</i>, and the bending stress is <i>σ = M / Z = M·y / I</i>. For a section that is not symmetric about x–x, like a T-section, the top and bottom fibres have different <i>y</i>, so they get different stresses.</p>
+    <h3>Frequently asked questions</h3>
+    <p><b>Is moment of inertia the same as second moment of area?</b> In beam bending, people use both names for the same thing, with units of mm⁴ or m⁴. The mass moment of inertia used in dynamics is a different quantity.</p>
+    <p><b>Why does the angle section give Ixx and Iyy but not the principal values?</b> For an angle, the axes parallel to the legs are not principal axes. The values here are about the centroidal axes parallel to the legs, which is what most problems ask for.</p>
+    <p><b>Can I use this for real design?</b> It is a learning tool. For rolled steel sections, use the manufacturer's tables, which include the root radii.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>BeamSketch · runs entirely in your browser · no sign-up, no tracking</span>
+    <a class="js-kofi" href="#" target="_blank" rel="noopener">☕ Support this site</a>
+  </div>
+</footer>
+
+<script>
+const $ = function(s){ return document.querySelector(s); };
+const SHAPES = {
+  rect:  {dims: [['b', 'Width b', 100], ['h', 'Depth h', 200]]},
+  box:   {dims: [['B', 'Outer width B', 150], ['H', 'Outer depth H', 250], ['t', 'Wall thickness t', 10]]},
+  circ:  {dims: [['D', 'Diameter D', 100]]},
+  tube:  {dims: [['D', 'Outer diameter D', 168.3], ['t', 'Wall thickness t', 8]]},
+  isec:  {dims: [['b', 'Flange width b', 150], ['h', 'Overall depth h', 300], ['tf', 'Flange thickness tf', 12], ['tw', 'Web thickness tw', 8]]},
+  tsec:  {dims: [['b', 'Flange width b', 150], ['h', 'Overall depth h', 200], ['tf', 'Flange thickness tf', 20], ['tw', 'Web thickness tw', 15]]},
+  chan:  {dims: [['b', 'Flange width b', 90], ['h', 'Overall depth h', 200], ['tf', 'Flange thickness tf', 12], ['tw', 'Web thickness tw', 8]]},
+  angle: {dims: [['b', 'Horizontal leg b', 100], ['h', 'Vertical leg h', 150], ['t', 'Thickness t', 12]]}
+};
+let vals = {};
+
+function fmt(v, d){
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v);
+  if (a !== 0 && (a >= 1e13 || a < 1e-4)) return v.toExponential(3).replace('e+', '×10^').replace('e', '×10^');
+  return Number(v.toFixed(d === undefined ? 2 : d)).toLocaleString('en-GB', {maximumFractionDigits: d === undefined ? 2 : d});
+}
+function rect(name, b, h, xc, yc, sign){ return {name: name, kind: 'rect', b: b, h: h, xc: xc, yc: yc, s: sign || 1, A: b*h, Ix0: b*h*h*h/12, Iy0: h*b*b*b/12}; }
+function circ(name, D, xc, yc, sign){ const I = Math.PI*Math.pow(D,4)/64; return {name: name, kind: 'circ', D: D, xc: xc, yc: yc, s: sign || 1, A: Math.PI*D*D/4, Ix0: I, Iy0: I}; }
+
+function build(shape, v){
+  const e = [];
+  const pos = function(k){ if (!(v[k] > 0)) e.push('Enter a positive value for ' + k + '.'); };
+  SHAPES[shape].dims.forEach(function(d){ pos(d[0]); });
+  if (e.length) return {err: e};
+  let parts = [], W, H;
+  if (shape === 'rect'){ W = v.b; H = v.h; parts = [rect('Rectangle', v.b, v.h, v.b/2, v.h/2)]; }
+  if (shape === 'box'){
+    if (2*v.t >= Math.min(v.B, v.H)) return {err: ['The wall thickness must be less than half the width and depth.']};
+    W = v.B; H = v.H;
+    parts = [rect('Outer rectangle', v.B, v.H, v.B/2, v.H/2), rect('Hole (minus)', v.B-2*v.t, v.H-2*v.t, v.B/2, v.H/2, -1)];
+  }
+  if (shape === 'circ'){ W = H = v.D; parts = [circ('Circle', v.D, v.D/2, v.D/2)]; }
+  if (shape === 'tube'){
+    if (2*v.t >= v.D) return {err: ['The wall thickness must be less than half the diameter.']};
+    W = H = v.D; parts = [circ('Outer circle', v.D, v.D/2, v.D/2), circ('Hole (minus)', v.D-2*v.t, v.D/2, v.D/2, -1)];
+  }
+  if (shape === 'isec'){
+    if (2*v.tf >= v.h || v.tw > v.b) return {err: ['Check the sizes: 2·tf must be less than h, and tw no more than b.']};
+    W = v.b; H = v.h; const hw = v.h - 2*v.tf;
+    parts = [rect('Top flange', v.b, v.tf, v.b/2, v.h - v.tf/2), rect('Web', v.tw, hw, v.b/2, v.tf + hw/2), rect('Bottom flange', v.b, v.tf, v.b/2, v.tf/2)];
+  }
+  if (shape === 'tsec'){
+    if (v.tf >= v.h || v.tw > v.b) return {err: ['Check the sizes: tf must be less than h, and tw no more than b.']};
+    W = v.b; H = v.h; const hw = v.h - v.tf;
+    parts = [rect('Flange', v.b, v.tf, v.b/2, v.h - v.tf/2), rect('Web', v.tw, hw, v.b/2, hw/2)];
+  }
+  if (shape === 'chan'){
+    if (2*v.tf >= v.h || v.tw >= v.b) return {err: ['Check the sizes: 2·tf must be less than h, and tw less than b.']};
+    W = v.b; H = v.h; const bf = v.b - v.tw;
+    parts = [rect('Web', v.tw, v.h, v.tw/2, v.h/2), rect('Top flange (outstand)', bf, v.tf, v.tw + bf/2, v.h - v.tf/2), rect('Bottom flange (outstand)', bf, v.tf, v.tw + bf/2, v.tf/2)];
+  }
+  if (shape === 'angle'){
+    if (v.t >= Math.min(v.b, v.h)) return {err: ['The thickness must be less than both legs.']};
+    W = v.b; H = v.h; const bl = v.b - v.t;
+    parts = [rect('Vertical leg', v.t, v.h, v.t/2, v.h/2), rect('Horizontal leg (outstand)', bl, v.t, v.t + bl/2, v.t/2)];
+  }
+  return {parts: parts, W: W, H: H};
+}
+
+function solve(geo){
+  let A = 0, Ay = 0, Ax = 0;
+  geo.parts.forEach(function(p){ A += p.s*p.A; Ay += p.s*p.A*p.yc; Ax += p.s*p.A*p.xc; });
+  const yb = Ay/A, xb = Ax/A;
+  let Ixx = 0, Iyy = 0;
+  geo.parts.forEach(function(p){
+    p.dy = p.yc - yb; p.dx = p.xc - xb;
+    p.Ix = p.Ix0 + p.A*p.dy*p.dy; p.Iy = p.Iy0 + p.A*p.dx*p.dx;
+    Ixx += p.s*p.Ix; Iyy += p.s*p.Iy;
+  });
+  return {A: A, yb: yb, xb: xb, Ixx: Ixx, Iyy: Iyy, yt: geo.H - yb, xr: geo.W - xb,
+    Zt: Ixx/(geo.H - yb), Zb: Ixx/yb, Zl: Iyy/xb, Zr: Iyy/(geo.W - xb), rx: Math.sqrt(Ixx/A), ry: Math.sqrt(Iyy/A)};
+}
+
+function buildDims(){
+  const shape = $('#shape').value, box = $('#dims'); box.innerHTML = '';
+  vals = {};
+  SHAPES[shape].dims.forEach(function(d){
+    vals[d[0]] = d[2];
+    const lab = document.createElement('label'); lab.className = 'field';
+    lab.innerHTML = '<span>' + d[1] + ' (mm)</span>';
+    const inp = document.createElement('input'); inp.type = 'number'; inp.step = 'any'; inp.min = '0'; inp.value = d[2];
+    inp.addEventListener('input', function(){ vals[d[0]] = Number(inp.value); render(); });
+    lab.appendChild(inp); box.appendChild(lab);
+  });
+  render();
+}
+
+function draw(geo, r){
+  const svg = $('#pic'), NS = 'http://www.w3.org/2000/svg'; svg.innerHTML = '';
+  const add = function(tag, at, txt){ const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; };
+  const pad = 56, S = Math.min((420 - 2*pad)/geo.W, (340 - 2*pad)/geo.H);
+  const ox = (420 - geo.W*S)/2, oy = (340 + geo.H*S)/2;
+  const X = function(x){ return ox + x*S; }, Y = function(y){ return oy - y*S; };
+  geo.parts.slice().sort(function(a, b){ return b.s - a.s; }).forEach(function(p){
+    const fill = p.s > 0 ? '#dfe6f3' : '#f7f5f0', st = p.s > 0 ? '#14213d' : '#6b7488';
+    if (p.kind === 'rect') add('rect', {x: X(p.xc - p.b/2), y: Y(p.yc + p.h/2), width: p.b*S, height: p.h*S, fill: fill, stroke: st, 'stroke-width': 1.5});
+    else add('circle', {cx: X(p.xc), cy: Y(p.yc), r: p.D*S/2, fill: fill, stroke: st, 'stroke-width': 1.5});
+  });
+  add('line', {x1: X(0) - 22, x2: X(geo.W) + 22, y1: Y(r.yb), y2: Y(r.yb), stroke: '#b45309', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'});
+  add('line', {x1: X(r.xb), x2: X(r.xb), y1: Y(geo.H) - 22, y2: Y(0) + 22, stroke: '#0f766e', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'});
+  add('circle', {cx: X(r.xb), cy: Y(r.yb), r: 5, fill: '#d9480f'});
+  add('text', {x: X(geo.W) + 26, y: Y(r.yb) + 4, fill: '#b45309'}, 'x');
+  add('text', {x: X(r.xb) - 4, y: Y(geo.H) - 28, fill: '#0f766e'}, 'y');
+  add('text', {x: 210, y: Y(0) + 26, fill: '#3d4a66', 'text-anchor': 'middle'}, 'ȳ = ' + fmt(r.yb, 1) + ' mm from base');
+  add('text', {x: 210, y: Y(0) + 42, fill: '#3d4a66', 'text-anchor': 'middle'}, 'x̄ = ' + fmt(r.xb, 1) + ' mm from left');
+}
+
+function render(){
+  const shape = $('#shape').value, geo = build(shape, vals);
+  if (geo.err){ $('#errors').hidden = false; $('#errors').innerHTML = geo.err.join('<br>'); return; }
+  $('#errors').hidden = true;
+  const r = solve(geo);
+  draw(geo, r);
+  const k = [
+    ['Area A', fmt(r.A, 1) + ' mm²', fmt(r.A/100, 2) + ' cm²'],
+    ['Centroid ȳ (from base)', fmt(r.yb, 2) + ' mm', 'x̄ = ' + fmt(r.xb, 2) + ' mm from left'],
+    ['Ixx (about centroid)', fmt(r.Ixx/1e6, 3) + ' ×10⁶ mm⁴', fmt(r.Ixx, 0) + ' mm⁴'],
+    ['Iyy (about centroid)', fmt(r.Iyy/1e6, 3) + ' ×10⁶ mm⁴', fmt(r.Iyy, 0) + ' mm⁴'],
+    ['Zxx top', fmt(r.Zt/1e3, 2) + ' ×10³ mm³', 'y top = ' + fmt(r.yt, 2) + ' mm'],
+    ['Zxx bottom', fmt(r.Zb/1e3, 2) + ' ×10³ mm³', 'y bottom = ' + fmt(r.yb, 2) + ' mm'],
+    ['Zyy (min)', fmt(Math.min(r.Zl, r.Zr)/1e3, 2) + ' ×10³ mm³', ''],
+    ['Radius of gyration', 'rx = ' + fmt(r.rx, 2) + ' mm', 'ry = ' + fmt(r.ry, 2) + ' mm']
+  ];
+  const M = Number($('#M').value);
+  if ($('#M').value !== '' && isFinite(M)){
+    const Nmm = M*1e6;
+    k.push(['σ top fibre', fmt(-Nmm*r.yt/r.Ixx, 1) + ' MPa', 'compression for sagging M']);
+    k.push(['σ bottom fibre', fmt(Nmm*r.yb/r.Ixx, 1) + ' MPa', 'tension for sagging M']);
+  }
+  $('#kv').innerHTML = k.map(function(a){ return '<div><small>' + a[0] + '</small><b>' + a[1] + '</b>' + (a[2] ? '<em>' + a[2] + '</em>' : '') + '</div>'; }).join('');
+
+  const rows = geo.parts.map(function(p){
+    const sg = p.s < 0 ? '−' : '';
+    return '<tr><td>' + p.name + '</td><td>' + sg + fmt(p.A, 1) + '</td><td>' + fmt(p.yc, 2) + '</td><td>' + sg + fmt(p.A*p.yc, 0) + '</td><td>' + fmt(p.Ix0/1e6, 4) + '</td><td>' + fmt(p.dy, 2) + '</td><td>' + fmt(p.A*p.dy*p.dy/1e6, 4) + '</td><td>' + sg + fmt(p.Ix/1e6, 4) + '</td></tr>';
+  }).join('');
+  const sumAy = geo.parts.reduce(function(s, p){ return s + p.s*p.A*p.yc; }, 0);
+  let h = '<div class="tblwrap"><table class="parts"><tr><th>Part</th><th>A (mm²)</th><th>y (mm)</th><th>A·y (mm³)</th><th>I₀ (×10⁶ mm⁴)</th><th>d = y − ȳ</th><th>A·d² (×10⁶)</th><th>I₀ + A·d² (×10⁶)</th></tr>' + rows +
+    '<tr class="tot"><td>Total</td><td>' + fmt(r.A, 1) + '</td><td></td><td>' + fmt(sumAy, 0) + '</td><td></td><td></td><td></td><td>' + fmt(r.Ixx/1e6, 4) + '</td></tr></table></div>';
+  h += '<ol>';
+  h += '<li>Centroid from the base:<div class="eq">ȳ = ΣA·y / ΣA = ' + fmt(sumAy, 0) + ' / ' + fmt(r.A, 1) + ' = ' + fmt(r.yb, 2) + ' mm</div></li>';
+  h += '<li>Parallel axis theorem for each part, then add (holes subtract):<div class="eq">Ixx = Σ(I₀ + A·d²) = ' + fmt(r.Ixx/1e6, 4) + ' ×10⁶ mm⁴</div></li>';
+  h += '<li>Section modulus, using the distance to each extreme fibre:<div class="eq">Z_top    = Ixx / y_top    = ' + fmt(r.Ixx, 0) + ' / ' + fmt(r.yt, 2) + ' = ' + fmt(r.Zt, 0) + ' mm³\nZ_bottom = Ixx / y_bottom = ' + fmt(r.Ixx, 0) + ' / ' + fmt(r.yb, 2) + ' = ' + fmt(r.Zb, 0) + ' mm³</div></li>';
+  h += '</ol>';
+  $('#steps').innerHTML = h;
+  $('#toBeam').href = './#I=' + (Math.round(r.Ixx/1e6*1000)/1000);
+}
+
+$('#shape').addEventListener('change', buildDims);
+$('#M').addEventListener('input', render);
+buildDims();
+</script>
+</body>
+</html>

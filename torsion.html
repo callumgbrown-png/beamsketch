@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaft Torsion Calculator – Shear Stress, Angle of Twist &amp; Power | BeamSketch</title>
+<meta name="description" content="Free torsion calculator for solid and hollow circular shafts. Find the maximum shear stress, angle of twist, polar moment of area and torque from power and speed, or size a shaft from an allowable stress, with worked steps.">
+<meta name="keywords" content="torsion calculator, shaft shear stress calculator, angle of twist calculator, polar moment of inertia, torque power speed, hollow shaft, T/J = tau/r = G theta/L">
+<meta property="og:title" content="Shaft Torsion Calculator – BeamSketch">
+<meta property="og:description" content="Shear stress, angle of twist and shaft sizing for solid and hollow shafts, with worked steps.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14213d">
+<link rel="canonical" href="https://callumgbrown-png.github.io/beamsketch/torsion.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Crect x='5' y='13' width='22' height='4' fill='%23f7f5f0'/%3E%3Cpath d='M9 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M23 17l-3 6h6z' fill='%23f59f00'/%3E%3Cpath d='M16 4v7' stroke='%23f59f00' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+<style>.pic{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#22345c"/><rect x="5" y="13" width="22" height="4" fill="#f7f5f0"/><path d="M9 17l-3 6h6z" fill="#f59f00"/><path d="M23 17l-3 6h6z" fill="#f59f00"/><path d="M16 4v7" stroke="#f59f00" stroke-width="2.5"/></svg>
+      BeamSketch
+    </a>
+    <div class="tagline">Torsion of circular shafts: shear stress, twist &amp; shaft sizing, with worked steps.</div>
+    <a class="kofi js-kofi" href="#" target="_blank" rel="noopener">☕ Support BeamSketch</a>
+  </div>
+</header>
+<nav class="tools" aria-label="Calculators"><div class="wrap">
+  <a href="./">Beam (SFD/BMD)</a><a href="./section.html">Section properties</a><a href="./torsion.html">Torsion</a><a href="./practice.html">Practice problems</a>
+</div></nav>
+
+<main class="wrap app">
+  <aside class="panel" aria-label="Shaft inputs">
+    <h2>Shaft</h2>
+    <label class="field"><span>Cross-section</span>
+      <select id="kind"><option value="solid">Solid</option><option value="hollow">Hollow</option></select>
+    </label>
+    <div class="row2">
+      <label class="field"><span>Outer diameter D (mm)</span><input id="D" type="number" step="any" min="0" value="50"></label>
+      <label class="field" id="dWrap"><span>Inner diameter d (mm)</span><input id="d" type="number" step="any" min="0" value="30"></label>
+    </div>
+    <label class="field"><span>Length L (m)</span><input id="L" type="number" step="any" min="0" value="1.5"></label>
+    <div class="row2">
+      <label class="field"><span>Material</span>
+        <select id="mat"><option value="80">Steel</option><option value="26">Aluminium</option><option value="39">Brass</option><option value="44">Titanium</option><option value="45">Cast iron</option><option value="">Custom</option></select>
+      </label>
+      <label class="field"><span>G (GPa)</span><input id="G" type="number" step="any" min="0" value="80"></label>
+    </div>
+    <h2>Load</h2>
+    <label class="field"><span>Enter</span>
+      <select id="mode"><option value="T">Torque</option><option value="P">Power and speed</option></select>
+    </label>
+    <label class="field" id="Twrap"><span>Torque T (N·m)</span><input id="T" type="number" step="any" value="1200"></label>
+    <div class="row2" id="Pwrap" hidden>
+      <label class="field"><span>Power P (kW)</span><input id="P" type="number" step="any" value="30"></label>
+      <label class="field"><span>Speed N (rev/min)</span><input id="N" type="number" step="any" value="240"></label>
+    </div>
+    <h2>Design limits <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></h2>
+    <div class="row2">
+      <label class="field"><span>Allowable τ (MPa)</span><input id="tauA" type="number" step="any" placeholder="e.g. 60"></label>
+      <label class="field"><span>Allowable twist (°)</span><input id="thA" type="number" step="any" placeholder="e.g. 1"></label>
+    </div>
+    <p class="hint">Fill in either limit to get the smallest shaft diameter that meets it, keeping the same d/D ratio for a hollow shaft.</p>
+  </aside>
+
+  <section class="results" aria-live="polite">
+    <div id="errors" hidden></div>
+    <div class="card"><h3>Shear stress across the section</h3><svg class="pic" id="pic" viewBox="0 0 560 250" role="img" aria-label="Shear stress distribution"></svg></div>
+    <div class="card"><h3>Key results</h3><div class="kv" id="kv"></div></div>
+    <div class="card"><h3>Worked steps</h3><div class="steps" id="steps"></div></div>
+    <div class="actions no-print"><button class="b primary" onclick="window.print()">Print / save as PDF</button></div>
+    <div class="promo no-print js-pack-only">
+      <p><b>Exam coming up?</b> The BeamSketch Practice Pack has 24 SFD/BMD problems with full worked solutions, for <span class="js-pack-price">€4</span>.</p>
+      <a class="b gold js-pack" href="#" target="_blank" rel="noopener">Get the Practice Pack</a>
+    </div>
+  </section>
+</main>
+
+<section class="wrap learn">
+  <div class="card">
+    <h2>The torsion equation for circular shafts</h2>
+    <p>A shaft carrying a torque <i>T</i> twists, and every cross-section carries a shear stress that grows linearly from zero at the centre to a maximum at the outer surface. For a circular shaft of a linear elastic material, the torsion equation links everything:</p>
+    <div class="eq">T / J = τ / r = G·θ / L</div>
+    <h3>Polar second moment of area J</h3>
+    <p>For a solid shaft, <i>J = πD⁴/32</i>. For a hollow shaft, <i>J = π(D⁴ − d⁴)/32</i>. Material near the centre carries little stress, which is why hollow shafts give much more stiffness per kilogram.</p>
+    <h3>Maximum shear stress</h3>
+    <p><i>τ_max = T·r / J</i>, with <i>r = D/2</i>. For a solid shaft this simplifies to <i>τ_max = 16T / πD³</i>.</p>
+    <h3>Angle of twist</h3>
+    <p><i>θ = T·L / (G·J)</i> in radians. Multiply by 180/π for degrees. <i>G</i> is the shear modulus, about 80 GPa for steel and 26 GPa for aluminium.</p>
+    <h3>Torque from power and speed</h3>
+    <p>Power is torque times angular speed, <i>P = T·ω</i>, with <i>ω = 2πN/60</i> for a speed <i>N</i> in rev/min. So <i>T = 60P / (2πN)</i>.</p>
+    <h3>Frequently asked questions</h3>
+    <p><b>Does this work for square or open sections?</b> No. The torsion equation is only exact for solid and hollow circular shafts. Non-circular sections warp and need different formulae.</p>
+    <p><b>Why do I get a bigger diameter from the twist limit than the stress limit?</b> Long shafts are often governed by stiffness rather than strength. The design diameter is the larger of the two.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>BeamSketch · runs entirely in your browser · no sign-up, no tracking</span>
+    <a class="js-kofi" href="#" target="_blank" rel="noopener">☕ Support this site</a>
+  </div>
+</footer>
+
+<script>
+const $ = function(s){ return document.querySelector(s); };
+function fmt(v, d){ if (!isFinite(v)) return '–'; d = d === undefined ? 3 : d; return Number(v.toPrecision(Math.max(d, 1) + 1)).toLocaleString('en-GB', {maximumFractionDigits: 6}); }
+function n(id){ const v = $('#' + id).value; return v === '' ? NaN : Number(v); }
+
+function render(){
+  const hollow = $('#kind').value === 'hollow';
+  $('#dWrap').style.visibility = hollow ? 'visible' : 'hidden';
+  const pm = $('#mode').value === 'P';
+  $('#Twrap').hidden = pm; $('#Pwrap').hidden = !pm;
+  const D = n('D'), d = hollow ? n('d') : 0, L = n('L'), G = n('G');
+  const errs = [];
+  if (!(D > 0)) errs.push('Enter a positive outer diameter.');
+  if (hollow && !(d > 0 && d < D)) errs.push('The inner diameter must be between 0 and D.');
+  if (!(L > 0)) errs.push('Enter a positive length.');
+  if (!(G > 0)) errs.push('Enter a positive shear modulus G.');
+  let T, P, N;
+  if (pm){ P = n('P'); N = n('N'); if (!(P > 0 && N > 0)) errs.push('Enter a positive power and speed.'); T = 60*P*1000/(2*Math.PI*N); }
+  else { T = n('T'); if (!isFinite(T) || T === 0) errs.push('Enter a torque.'); }
+  if (errs.length){ $('#errors').hidden = false; $('#errors').innerHTML = errs.join('<br>'); return; }
+  $('#errors').hidden = true;
+
+  const k = d/D, J = Math.PI*(Math.pow(D,4) - Math.pow(d,4))/32;   // mm^4
+  const Tn = T*1000;                                                 // N·mm
+  const tmax = Tn*(D/2)/J, tin = Tn*(d/2)/J;                        // MPa
+  const th = Tn*(L*1000)/(G*1000*J);                                 // rad
+  const kT = G*1e9*(J*1e-12)/L;                                      // N·m/rad
+
+  const kv = [
+    ['Torque T', fmt(T) + ' N·m', pm ? 'from ' + fmt(P) + ' kW at ' + fmt(N) + ' rev/min' : ''],
+    ['Polar moment J', fmt(J/1e6) + ' ×10⁶ mm⁴', fmt(J, 6) + ' mm⁴'],
+    ['Max shear stress τ', fmt(Math.abs(tmax)) + ' MPa', 'at the outer surface, r = ' + fmt(D/2) + ' mm'],
+    ['Angle of twist θ', fmt(Math.abs(th)*180/Math.PI) + '°', fmt(Math.abs(th)) + ' rad over ' + fmt(L) + ' m'],
+    ['Torsional stiffness GJ/L', fmt(kT/1000) + ' kN·m/rad', fmt(kT*Math.PI/180) + ' N·m per degree']
+  ];
+  if (hollow) kv.splice(3, 0, ['Shear stress at inner surface', fmt(Math.abs(tin)) + ' MPa', 'r = ' + fmt(d/2) + ' mm']);
+
+  let s = '<ol>';
+  if (pm) s += '<li>Torque from power and speed:<div class="eq">ω = 2πN/60 = 2π × ' + fmt(N) + '/60 = ' + fmt(2*Math.PI*N/60) + ' rad/s\nT = P/ω = ' + fmt(P*1000) + ' / ' + fmt(2*Math.PI*N/60) + ' = ' + fmt(T) + ' N·m</div></li>';
+  s += '<li>Polar second moment of area:<div class="eq">' + (hollow ? 'J = π(D⁴ − d⁴)/32 = π(' + fmt(D) + '⁴ − ' + fmt(d) + '⁴)/32' : 'J = πD⁴/32 = π × ' + fmt(D) + '⁴/32') + ' = ' + fmt(J, 6) + ' mm⁴</div></li>';
+  s += '<li>Maximum shear stress, at r = D/2:<div class="eq">τ_max = T·r/J = ' + fmt(Tn, 6) + ' × ' + fmt(D/2) + ' / ' + fmt(J, 6) + ' = ' + fmt(Math.abs(tmax)) + ' MPa</div></li>';
+  s += '<li>Angle of twist:<div class="eq">θ = T·L/(G·J) = ' + fmt(Tn, 6) + ' × ' + fmt(L*1000) + ' / (' + fmt(G*1000) + ' × ' + fmt(J, 6) + ')\n  = ' + fmt(Math.abs(th)) + ' rad = ' + fmt(Math.abs(th)*180/Math.PI) + '°</div></li>';
+
+  const tauA = n('tauA'), thA = n('thA');
+  if (tauA > 0 || thA > 0){
+    const f = 1 - Math.pow(k, 4);
+    let Ds = NaN, Dt = NaN;
+    if (tauA > 0){ Ds = Math.cbrt(16*Math.abs(Tn)/(Math.PI*tauA*f)); kv.push(['Min D for τ ≤ ' + fmt(tauA) + ' MPa', fmt(Ds) + ' mm', hollow ? 'keeping d/D = ' + fmt(k) : '']); }
+    if (thA > 0){ const thr = thA*Math.PI/180; Dt = Math.pow(32*Math.abs(Tn)*L*1000/(Math.PI*G*1000*thr*f), 0.25); kv.push(['Min D for θ ≤ ' + fmt(thA) + '°', fmt(Dt) + ' mm', hollow ? 'keeping d/D = ' + fmt(k) : '']); }
+    const Dreq = Math.max(isFinite(Ds) ? Ds : 0, isFinite(Dt) ? Dt : 0);
+    s += '<li>Sizing the shaft' + (hollow ? ' (d = ' + fmt(k) + 'D, so J = πD⁴(1 − k⁴)/32)' : '') + ':<div class="eq">';
+    if (isFinite(Ds)) s += 'Strength:  D ≥ ∛(16T / (π·τ_allow' + (hollow ? '·(1 − k⁴)' : '') + ')) = ' + fmt(Ds) + ' mm\n';
+    if (isFinite(Dt)) s += 'Stiffness: D ≥ ⁴√(32T·L / (π·G·θ_allow' + (hollow ? '·(1 − k⁴)' : '') + ')) = ' + fmt(Dt) + ' mm\n';
+    s += 'Use D ≥ ' + fmt(Dreq) + ' mm (' + (Dreq === Ds ? 'strength' : 'stiffness') + ' governs)</div></li>';
+    kv.push(['Required diameter', fmt(Dreq) + ' mm', 'your D = ' + fmt(D) + ' mm ' + (D >= Dreq ? '✓ OK' : '✗ too small')]);
+  }
+  s += '</ol>';
+  $('#steps').innerHTML = s;
+  $('#kv').innerHTML = kv.map(function(a){ return '<div><small>' + a[0] + '</small><b>' + a[1] + '</b>' + (a[2] ? '<em>' + a[2] + '</em>' : '') + '</div>'; }).join('');
+  draw(D, d, Math.abs(tmax), Math.abs(tin), hollow);
+}
+
+function draw(D, d, tmax, tin, hollow){
+  const svg = $('#pic'), NS = 'http://www.w3.org/2000/svg'; svg.innerHTML = '';
+  const add = function(tag, at, txt){ const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; };
+  const cx = 120, cy = 125, R = 95, ri = hollow ? R*d/D : 0;
+  add('circle', {cx: cx, cy: cy, r: R, fill: '#dfe6f3', stroke: '#14213d', 'stroke-width': 1.5});
+  if (hollow) add('circle', {cx: cx, cy: cy, r: ri, fill: '#f7f5f0', stroke: '#6b7488', 'stroke-width': 1.5});
+  add('path', {d: 'M ' + (cx + 70) + ' ' + (cy - 70) + ' A 99 99 0 0 1 ' + (cx + 70) + ' ' + (cy + 70), fill: 'none', stroke: '#d9480f', 'stroke-width': 2.5, 'marker-end': 'url(#ah)'});
+  const defs = add('defs', {}); const m = document.createElementNS(NS, 'marker');
+  [['id', 'ah'], ['viewBox', '0 0 10 10'], ['refX', 9], ['refY', 5], ['markerWidth', 7], ['markerHeight', 7], ['orient', 'auto-start-reverse']].forEach(function(a){ m.setAttribute(a[0], a[1]); });
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M0,0 L10,5 L0,10 z'); p.setAttribute('fill', '#d9480f'); m.appendChild(p); defs.appendChild(m);
+  add('text', {x: cx + 84, y: cy + 4, fill: '#d9480f'}, 'T');
+  // stress profile along a radius
+  const x0 = 300, x1 = 540, base = 200, top = 40, sc = (base - top)/tmax;
+  add('line', {x1: x0, x2: x1, y1: base, y2: base, stroke: '#14213d', 'stroke-width': 1.5});
+  const rx = function(r){ return x0 + (r/(D/2))*(x1 - x0); };
+  const pts = hollow ? [[rx(d/2), base], [rx(d/2), base - tin*sc], [x1, base - tmax*sc], [x1, base]] : [[x0, base], [x1, base - tmax*sc], [x1, base]];
+  add('polygon', {points: pts.map(function(q){ return q.join(','); }).join(' '), fill: 'rgba(15,118,110,.18)', stroke: '#0f766e', 'stroke-width': 2});
+  add('text', {x: x1 - 4, y: base - tmax*sc - 8, 'text-anchor': 'end', fill: '#0f766e'}, 'τ_max = ' + fmt(tmax) + ' MPa');
+  if (hollow) add('text', {x: rx(d/2) + 4, y: base - tin*sc - 8, fill: '#0f766e'}, fmt(tin) + ' MPa');
+  add('text', {x: x0, y: base + 20, fill: '#3d4a66'}, 'centre');
+  add('text', {x: x1, y: base + 20, 'text-anchor': 'end', fill: '#3d4a66'}, 'r = D/2');
+  add('text', {x: (x0 + x1)/2, y: base + 40, 'text-anchor': 'middle', fill: '#6b7488'}, 'shear stress grows linearly with radius');
+}
+
+$('#mat').addEventListener('change', function(){ if (this.value) $('#G').value = this.value; render(); });
+document.querySelectorAll('input,select').forEach(function(e){ if (e.id !== 'mat') e.addEventListener('input', render); e.addEventListener('change', render); });
+render();
+</script>
+</body>
+</html>
